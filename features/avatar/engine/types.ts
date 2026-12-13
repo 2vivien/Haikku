@@ -1,0 +1,98 @@
+/**
+ * Types stricts et énumérations fermées du moteur d'avatar streetwear anime.
+ */
+
+/** Couleur hexadécimale stricte au format #RRGGBB. */
+export type HexColor = `#${string}`;
+
+/** Modes de cadrage : tête seule sans vêtement ou portrait avec vêtement. */
+export const FRAMINGS = ['tete', 'buste'] as const;
+
+/** Type union des cadrages autorisés. */
+export type Framing = (typeof FRAMINGS)[number];
+
+/** Styles de coiffure et couvre-chef inspirés des portraits de référence. */
+export const PORTRAIT_STYLES = [
+  'bonnet-court',
+  'bonnet-long',
+  'pics',
+  'carre',
+] as const;
+
+/** Type union des styles de coiffure autorisés. */
+export type PortraitStyle = (typeof PORTRAIT_STYLES)[number];
+
+/** Expressions faciales supportées par le portrait. */
+export const EXPRESSIONS = [
+  'cool',
+  'sourire',
+  'clin-doeil',
+  'etoiles',
+  'detendu',
+  'surpris',
+] as const;
+
+/** Type union des expressions faciales autorisées. */
+export type Expression = (typeof EXPRESSIONS)[number];
+
+/** Styles de lunettes autorisés. */
+export const GLASSES_STYLES = ['aucune', 'sur-nez', 'sur-front'] as const;
+
+/** Type union des styles de lunettes autorisés. */
+export type GlassesStyle = (typeof GLASSES_STYLES)[number];
+
+/** Styles de tenue streetwear autorisés. */
+export const OUTFIT_STYLES = [
+  'tshirt',
+  'debardeur',
+  'capuche',
+  'blouson',
+] as const;
+
+/** Type union des styles de tenue autorisés. */
+export type OutfitStyle = (typeof OUTFIT_STYLES)[number];
+
+/** Inclinaisons de tête autorisées en degrés. */
+export const HEAD_TILTS = [-8, -4, 0, 4, 8] as const;
+
+/** Type union des angles d'inclinaison de tête. */
+export type HeadTilt = (typeof HEAD_TILTS)[number];
+
+/** Formats de sortie pris en charge par l'API. */
+export const OUTPUT_FORMATS = ['svg', 'png'] as const;
+
+/** Type union des formats de sortie. */
+export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
+
+/** Palette de couleurs immuable. */
+export type Palette = readonly HexColor[];
+
+/** Configuration complète et résolue nécessaire au rendu d'un avatar. */
+export interface AvatarConfig {
+  readonly framing: Framing;
+  readonly bgColor: HexColor;
+  readonly skinColor: HexColor;
+  readonly hairColor: HexColor;
+  readonly accentColor: HexColor;
+  readonly style: PortraitStyle;
+  readonly expression: Expression;
+  readonly glasses: GlassesStyle;
+  readonly outfit: OutfitStyle;
+  readonly headTilt: HeadTilt;
+  readonly size: number;
+}
+
+/** Surcharges partielles appliquées par-dessus la configuration dérivée de la seed. */
+export interface AvatarOverrides {
+  readonly framing?: Framing;
+  readonly bgColor?: HexColor;
+  readonly skinColor?: HexColor;
+  readonly hairColor?: HexColor;
+  readonly accentColor?: HexColor;
+  readonly style?: PortraitStyle;
+  readonly expression?: Expression;
+  readonly glasses?: GlassesStyle;
+  readonly outfit?: OutfitStyle;
+  readonly headTilt?: HeadTilt;
+  readonly size?: number;
+}

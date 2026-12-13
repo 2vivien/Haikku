@@ -1,0 +1,6 @@
+{
+  "name": "Mascotte Studio",
+  "description": "Générateur déterministe d'avatars mascotte SVG et PNG avec API publique et studio interactif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
