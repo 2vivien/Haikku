@@ -2,6 +2,7 @@ import type { AvatarOverrides } from '../engine/types';
 
 /** Drapeaux indiquant quelles parties sont forcées manuellement par l'utilisateur. */
 export interface ForcedParts {
+  readonly gender: boolean;
   readonly framing: boolean;
   readonly bgColor: boolean;
   readonly skinColor: boolean;
@@ -11,7 +12,6 @@ export interface ForcedParts {
   readonly expression: boolean;
   readonly glasses: boolean;
   readonly outfit: boolean;
-  readonly headTilt: boolean;
 }
 
 /**
@@ -45,6 +45,7 @@ export function buildAvatarApiPath(
 
   if (size !== 256) params.set('size', String(size));
   if (format === 'png') params.set('format', 'png');
+  if (forced.gender && overrides.gender) params.set('gender', overrides.gender);
   if (forced.framing && overrides.framing) params.set('framing', overrides.framing);
   if (forced.bgColor && overrides.bgColor) params.set('bg', overrides.bgColor.slice(1));
   if (forced.skinColor && overrides.skinColor) params.set('skin', overrides.skinColor.slice(1));
@@ -54,9 +55,6 @@ export function buildAvatarApiPath(
   if (forced.expression && overrides.expression) params.set('expression', overrides.expression);
   if (forced.glasses && overrides.glasses) params.set('glasses', overrides.glasses);
   if (forced.outfit && overrides.outfit) params.set('outfit', overrides.outfit);
-  if (forced.headTilt && overrides.headTilt !== undefined) {
-    params.set('tilt', String(overrides.headTilt));
-  }
 
   return `/api/avatar?${params.toString()}`;
 }

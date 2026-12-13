@@ -7,6 +7,7 @@ import type { AvatarConfig, AvatarOverrides, Framing } from '../engine/types';
 import { buildAvatarApiPath, svgToDataUri, type ForcedParts } from './avatarUrl';
 
 const INITIAL_FORCED: ForcedParts = {
+  gender: false,
   framing: false,
   bgColor: false,
   skinColor: false,
@@ -16,7 +17,6 @@ const INITIAL_FORCED: ForcedParts = {
   expression: false,
   glasses: false,
   outfit: false,
-  headTilt: false,
 };
 
 const SEED_WORDS = ['kuro', 'neon', 'pixel', 'shibuya', 'nova', 'zephyr', 'pop', 'yuzu'];
@@ -53,6 +53,7 @@ export function useStudioState() {
 
   const activeOverrides: AvatarOverrides = useMemo(
     () => ({
+      gender: forced.gender ? overrides.gender : undefined,
       framing: forced.framing ? overrides.framing : undefined,
       bgColor: forced.bgColor ? overrides.bgColor : undefined,
       skinColor: forced.skinColor ? overrides.skinColor : undefined,
@@ -62,7 +63,6 @@ export function useStudioState() {
       expression: forced.expression ? overrides.expression : undefined,
       glasses: forced.glasses ? overrides.glasses : undefined,
       outfit: forced.outfit ? overrides.outfit : undefined,
-      headTilt: forced.headTilt ? overrides.headTilt : undefined,
       size: 256,
     }),
     [forced, overrides]

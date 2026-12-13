@@ -5,6 +5,12 @@
 /** Couleur hexadécimale stricte au format #RRGGBB. */
 export type HexColor = `#${string}`;
 
+/** Genres disponibles pour l'adaptation du visage, du regard et des détails. */
+export const GENDERS = ['homme', 'femme'] as const;
+
+/** Type union des genres autorisés. */
+export type Gender = (typeof GENDERS)[number];
+
 /** Modes de cadrage : tête seule sans vêtement ou portrait avec vêtement. */
 export const FRAMINGS = ['tete', 'buste'] as const;
 
@@ -52,12 +58,6 @@ export const OUTFIT_STYLES = [
 /** Type union des styles de tenue autorisés. */
 export type OutfitStyle = (typeof OUTFIT_STYLES)[number];
 
-/** Inclinaisons de tête autorisées en degrés. */
-export const HEAD_TILTS = [-8, -4, 0, 4, 8] as const;
-
-/** Type union des angles d'inclinaison de tête. */
-export type HeadTilt = (typeof HEAD_TILTS)[number];
-
 /** Formats de sortie pris en charge par l'API. */
 export const OUTPUT_FORMATS = ['svg', 'png'] as const;
 
@@ -69,6 +69,7 @@ export type Palette = readonly HexColor[];
 
 /** Configuration complète et résolue nécessaire au rendu d'un avatar. */
 export interface AvatarConfig {
+  readonly gender: Gender;
   readonly framing: Framing;
   readonly bgColor: HexColor;
   readonly skinColor: HexColor;
@@ -78,12 +79,12 @@ export interface AvatarConfig {
   readonly expression: Expression;
   readonly glasses: GlassesStyle;
   readonly outfit: OutfitStyle;
-  readonly headTilt: HeadTilt;
   readonly size: number;
 }
 
 /** Surcharges partielles appliquées par-dessus la configuration dérivée de la seed. */
 export interface AvatarOverrides {
+  readonly gender?: Gender;
   readonly framing?: Framing;
   readonly bgColor?: HexColor;
   readonly skinColor?: HexColor;
@@ -93,6 +94,5 @@ export interface AvatarOverrides {
   readonly expression?: Expression;
   readonly glasses?: GlassesStyle;
   readonly outfit?: OutfitStyle;
-  readonly headTilt?: HeadTilt;
   readonly size?: number;
 }

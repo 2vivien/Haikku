@@ -21,11 +21,12 @@ export function renderAvatarSvg(config: AvatarConfig): string {
   const clipDef = '<defs><clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath></defs>';
   const backdrop = renderBackdrop(config);
   const isHeadOnly = config.framing === 'tete';
+  const hairInHead = isHeadOnly || config.style === 'pics';
   const hairBack = renderHairBack(config);
   const outfit = isHeadOnly ? '' : renderOutfit(config);
 
   const headParts =
-    (isHeadOnly ? hairBack : '') +
+    (hairInHead ? hairBack : '') +
     renderEars(config) +
     renderHead(config) +
     renderEyes(config) +
@@ -35,9 +36,9 @@ export function renderAvatarSvg(config: AvatarConfig): string {
     renderGlasses(config);
 
   const headTransform = isHeadOnly
-    ? `translate(100 104) rotate(${config.headTilt}) scale(1.04) translate(-100 -94)`
-    : `translate(100 84) rotate(${config.headTilt}) scale(0.9) translate(-100 -94)`;
+    ? 'translate(100 104) scale(1.04) translate(-100 -94)'
+    : 'translate(100 84) scale(0.9) translate(-100 -94)';
   const headGroup = `<g transform="${headTransform}">${headParts}</g>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}" width="${config.size}" height="${config.size}" role="img" aria-label="Portrait">${clipDef}<g clip-path="url(#c)" stroke-linecap="round" stroke-linejoin="round">${backdrop}${isHeadOnly ? '' : hairBack}${outfit}${headGroup}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}" width="${config.size}" height="${config.size}" role="img" aria-label="Portrait">${clipDef}<g clip-path="url(#c)" stroke-linecap="round" stroke-linejoin="round">${backdrop}${hairInHead ? '' : hairBack}${outfit}${headGroup}</g></svg>`;
 }

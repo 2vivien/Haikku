@@ -8,8 +8,8 @@ import {
 import {
   EXPRESSIONS,
   FRAMINGS,
+  GENDERS,
   GLASSES_STYLES,
-  HEAD_TILTS,
   OUTFIT_STYLES,
   PORTRAIT_STYLES,
   type AvatarConfig,
@@ -84,6 +84,9 @@ export function buildConfig(
   seed: string,
   overrides: AvatarOverrides = {}
 ): AvatarConfig {
+  const gender =
+    overrides.gender ?? pickFrom(GENDERS, createFieldRng(seed, 'gender'));
+
   const framing =
     overrides.framing ?? pickFrom(FRAMINGS, createFieldRng(seed, 'framing'));
 
@@ -124,13 +127,10 @@ export function buildConfig(
     overrides.outfit ??
     pickFrom(OUTFIT_STYLES, createFieldRng(seed, 'outfit'));
 
-  const headTilt =
-    overrides.headTilt ??
-    pickFrom(HEAD_TILTS, createFieldRng(seed, 'headTilt'));
-
   const size = overrides.size ?? DEFAULT_AVATAR_SIZE;
 
   return {
+    gender,
     framing,
     bgColor,
     skinColor,
@@ -140,7 +140,6 @@ export function buildConfig(
     expression,
     glasses,
     outfit,
-    headTilt,
     size,
   };
 }

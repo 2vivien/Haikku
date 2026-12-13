@@ -4,7 +4,7 @@ import { RotateCcw } from 'lucide-react';
 import { ACCENT_PALETTE, BG_PALETTE, HAIR_PALETTE, SKIN_PALETTE } from '../engine/palettes';
 import type { AvatarConfig } from '../engine/types';
 import type { ForcedParts } from '../hooks/avatarUrl';
-import { EXP_OPTS, FRAMING_OPTS, GLASSES_OPTS, OUTFIT_OPTS, STYLE_OPTS, TILT_OPTS } from '../hooks/controlOptions';
+import { EXP_OPTS, FRAMING_OPTS, GENDER_OPTS, GLASSES_OPTS, OUTFIT_OPTS, STYLE_OPTS } from '../hooks/controlOptions';
 import { ColorControl } from './ColorControl';
 import { VariantControl } from './VariantControl';
 
@@ -32,6 +32,7 @@ export function StudioControls({ config, forced, activeOverrideCount, onToggleFo
       <VariantControl id="framing" label="Type de portrait" options={FRAMING_OPTS} value={config.framing} forced={forced.framing} onToggleForce={() => onToggleForce('framing')} onSelect={(v) => onUpdateOverride('framing', v)} />
       <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Groupe 1 · Tête &amp; visage (sans vêtement)</p>
+        <VariantControl id="gender" label="Genre" options={GENDER_OPTS} value={config.gender} forced={forced.gender} onToggleForce={() => onToggleForce('gender')} onSelect={(v) => onUpdateOverride('gender', v)} />
         <ColorControl id="bg" label="Fond" palette={BG_PALETTE} value={config.bgColor} forced={forced.bgColor} onToggleForce={() => onToggleForce('bgColor')} onSelect={(c) => onUpdateOverride('bgColor', c)} />
         <ColorControl id="hair" label="Cheveux" palette={HAIR_PALETTE} value={config.hairColor} forced={forced.hairColor} onToggleForce={() => onToggleForce('hairColor')} onSelect={(c) => onUpdateOverride('hairColor', c)} />
         <ColorControl id="skin" label="Peau" palette={SKIN_PALETTE} value={config.skinColor} forced={forced.skinColor} onToggleForce={() => onToggleForce('skinColor')} onSelect={(c) => onUpdateOverride('skinColor', c)} />
@@ -39,7 +40,6 @@ export function StudioControls({ config, forced, activeOverrideCount, onToggleFo
         <VariantControl id="style" label="Coiffure &amp; bonnet" options={STYLE_OPTS} value={config.style} forced={forced.style} onToggleForce={() => onToggleForce('style')} onSelect={(v) => onUpdateOverride('style', v)} />
         <VariantControl id="expr" label="Expression" options={EXP_OPTS} value={config.expression} forced={forced.expression} onToggleForce={() => onToggleForce('expression')} onSelect={(v) => onUpdateOverride('expression', v)} />
         <VariantControl id="glasses" label="Lunettes" options={GLASSES_OPTS} value={config.glasses} forced={forced.glasses} onToggleForce={() => onToggleForce('glasses')} onSelect={(v) => onUpdateOverride('glasses', v)} />
-        <VariantControl id="tilt" label="Inclinaison" options={TILT_OPTS} value={config.headTilt} forced={forced.headTilt} onToggleForce={() => onToggleForce('headTilt')} onSelect={(v) => onUpdateOverride('headTilt', v)} />
       </div>
       <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Groupe 2 · Tête avec vêtement</p>

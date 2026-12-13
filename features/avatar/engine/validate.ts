@@ -1,16 +1,16 @@
 import {
   EXPRESSIONS,
   FRAMINGS,
+  GENDERS,
   GLASSES_STYLES,
-  HEAD_TILTS,
   OUTFIT_STYLES,
   OUTPUT_FORMATS,
   PORTRAIT_STYLES,
   type AvatarOverrides,
   type Expression,
   type Framing,
+  type Gender,
   type GlassesStyle,
-  type HeadTilt,
   type HexColor,
   type OutfitStyle,
   type OutputFormat,
@@ -132,6 +132,15 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
     format = rawFormat;
   }
 
+  let gender: Gender | undefined;
+  const rawGender = params.get('gender');
+  if (rawGender !== null) {
+    if (!isOneOf(GENDERS, rawGender)) {
+      return { ok: false, error: "Le paramètre gender doit valoir 'homme' ou 'femme'." };
+    }
+    gender = rawGender;
+  }
+
   let framing: Framing | undefined;
   const rawFraming = params.get('framing');
   if (rawFraming !== null) {
@@ -186,19 +195,6 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
     outfit = rawOutfit;
   }
 
-  let headTilt: HeadTilt | undefined;
-  const rawTilt = params.get('tilt');
-  if (rawTilt !== null) {
-    const parsedTilt = parseIntStrict(rawTilt);
-    if (parsedTilt === null || !isOneOf(HEAD_TILTS, parsedTilt)) {
-      return {
-        ok: false,
-        error: `Le paramètre tilt doit appartenir à [${HEAD_TILTS.join(', ')}].`,
-      };
-    }
-    headTilt = parsedTilt;
-  }
-
   return {
     ok: true,
     data: {
@@ -207,6 +203,7 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
       size,
       format,
       overrides: {
+        gender,
         framing,
         bgColor: bgRes.value,
         skinColor: skinRes.value,
@@ -216,7 +213,6 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
         expression,
         glasses,
         outfit,
-        headTilt,
         size,
       },
     },

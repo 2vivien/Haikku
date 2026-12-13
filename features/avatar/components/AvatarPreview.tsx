@@ -11,13 +11,14 @@ interface AvatarPreviewProps {
 
 /** Affiche l'aperçu principal du portrait généré côté client sans requête réseau. */
 export function AvatarPreview({ dataUri, seed, config }: AvatarPreviewProps) {
-  const safeAlt = `Avatar portrait pour la seed ${seed || 'mascotte'} (${config.style}, ${config.expression})`;
+  const safeAlt = `Avatar portrait pour la seed ${seed || 'mascotte'} (${config.gender}, ${config.style}, ${config.expression})`;
   const modeLabel = config.framing === 'tete' ? 'Tête seule' : `Avec vêtement · ${config.outfit}`;
+  const genderLabel = config.gender === 'femme' ? 'Femme' : 'Homme';
 
   return (
     <div className="flex flex-col items-center py-4">
       <motion.div
-        key={`${config.framing}-${config.style}-${config.expression}-${config.glasses}-${config.outfit}-${config.headTilt}`}
+        key={`${config.gender}-${config.framing}-${config.style}-${config.expression}-${config.glasses}-${config.outfit}`}
         initial={{ scale: 0.97, opacity: 0.85 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
@@ -34,11 +35,11 @@ export function AvatarPreview({ dataUri, seed, config }: AvatarPreviewProps) {
         />
       </motion.div>
       <p className="mt-4 flex flex-wrap justify-center items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
+        <span className="font-sans font-semibold text-slate-700">{genderLabel}</span>
+        <span aria-hidden="true">·</span>
         <span className="font-sans font-semibold text-slate-700">{modeLabel}</span>
         <span aria-hidden="true">·</span>
         <span>{config.style}</span>
-        <span aria-hidden="true">·</span>
-        <span>{config.expression}</span>
       </p>
     </div>
   );

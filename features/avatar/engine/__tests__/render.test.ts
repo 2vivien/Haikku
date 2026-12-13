@@ -1,42 +1,48 @@
 import { describe, expect, it } from 'vitest';
 import { buildConfig } from '../config';
 import { renderAvatarSvg } from '../render';
-import { EXPRESSIONS, FRAMINGS, GLASSES_STYLES, OUTFIT_STYLES, PORTRAIT_STYLES } from '../types';
+import { EXPRESSIONS, FRAMINGS, GENDERS, GLASSES_STYLES, OUTFIT_STYLES, PORTRAIT_STYLES } from '../types';
 
 describe('renderAvatarSvg', () => {
-  it('rend toutes les variantes (tête seule et avec vêtement) sans balises interdites et sous 6 Ko', () => {
-    for (const framing of FRAMINGS) {
-      for (const style of PORTRAIT_STYLES) {
-        for (const expression of EXPRESSIONS) {
-          for (const glasses of GLASSES_STYLES) {
-            for (const outfit of OUTFIT_STYLES) {
-              const config = buildConfig('snapshot-ref', {
-                framing,
-                style,
-                expression,
-                glasses,
-                outfit,
-              });
-              const svg = renderAvatarSvg(config);
+  it('rend toutes les variantes (homme/femme, tête seule et avec vêtement) droites et sous 6 Ko', () => {
+    for (const gender of GENDERS) {
+      for (const framing of FRAMINGS) {
+        for (const style of PORTRAIT_STYLES) {
+          for (const expression of EXPRESSIONS) {
+            for (const glasses of GLASSES_STYLES) {
+              for (const outfit of OUTFIT_STYLES) {
+                const config = buildConfig('snapshot-ref', {
+                  gender,
+                  framing,
+                  style,
+                  expression,
+                  glasses,
+                  outfit,
+                });
+                const svg = renderAvatarSvg(config);
 
-              expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
-              expect(svg.endsWith('</svg>')).toBe(true);
-              expect(svg).toContain('viewBox="0 0 200 200"');
-              expect(svg).toContain(`rotate(${config.headTilt})`);
+                expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
+                expect(svg.endsWith('</svg>')).toBe(true);
+                expect(svg).toContain('viewBox="0 0 200 200"');
+                expect(svg).toMatch(/translate\(100 (104|84)\) scale\((1\.04|0\.9)\) translate\(-100 -94\)/);
 
-              const lower = svg.toLowerCase();
-              expect(lower).not.toContain('<image');
-              expect(lower).not.toContain('filter');
-              expect(lower).not.toContain('<script');
-              expect(lower).not.toContain('font');
-              expect(lower).not.toContain('javascript:');
+                const lower = svg.toLowerCase();
+                expect(lower).not.toContain('<image');
+                expect(lower).not.toContain('filter');
+                expect(lower).not.toContain('<script');
+                expect(lower).not.toContain('font');
+                expect(lower).not.toContain('javascript:');
 
-              expect(Buffer.byteLength(svg, 'utf8')).toBeLessThan(6000);
+                expect(Buffer.byteLength(svg, 'utf8')).toBeLessThan(6000);
+              }
             }
           }
         }
       }
     }
+    expect(renderAvatarSvg(buildConfig('g-diff', { gender: 'homme' }))).not.toBe(
+      renderAvatarSvg(buildConfig('g-diff', { gender: 'femme' }))
+    );
   });
 
   it('omet le cou et les vêtements en mode tête seule et les inclut avec vêtement', () => {
