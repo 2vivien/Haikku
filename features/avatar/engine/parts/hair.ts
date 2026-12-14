@@ -1,6 +1,8 @@
 import { INK_COLOR, getHairShadow } from '../palettes';
 import type { AvatarConfig } from '../types';
 import { renderExtraHairBack, renderExtraHairFront } from './extraHair';
+import { renderHairDepth } from './hairDepth';
+import { renderHairSheen } from './hairSheen';
 import { renderMessyHairBack, renderMessyHairFront } from './messyHair';
 
 const EXTRA_STYLES = new Set(['casquette', 'casque', 'tresses', 'chignons']);
@@ -28,8 +30,13 @@ export function renderHairBack(config: AvatarConfig): string {
   return '';
 }
 
-/** Génère les mèches avant, la frange ou la chevelure ébouriffée selon le genre. */
+/** Assemble la chevelure frontale et ses reflets spéculaires. */
 export function renderHairFront(config: AvatarConfig): string {
+  return renderHairMass(config) + renderHairDepth(config) + renderHairSheen(config);
+}
+
+/** Génère les mèches avant, la frange ou la chevelure ébouriffée selon le genre. */
+function renderHairMass(config: AvatarConfig): string {
   if (EXTRA_STYLES.has(config.style)) return renderExtraHairFront(config);
   const shadow = getHairShadow(config.hairColor);
   const is3d = config.mode === '3d';

@@ -1,4 +1,4 @@
-import { CREAM_COLOR, INK_COLOR, SMILEY_COLOR, WHITE_COLOR, getAccentShadow } from '../palettes';
+import { CREAM_COLOR, INK_COLOR, SMILEY_COLOR, WHITE_COLOR, getAccentLight, getAccentShadow } from '../palettes';
 import type { AvatarConfig } from '../types';
 
 function renderDaisy(cx: number, cy: number): string {
@@ -12,24 +12,24 @@ function renderDaisy(cx: number, cy: number): string {
 }
 
 /**
- * Génère le bonnet streetwear tricoté avec patchs et épingles pour les styles à bonnet.
- * @param config Configuration résolue de l'avatar.
- * @returns Chaîne SVG du bonnet et de ses écussons.
+ * Génère le bonnet streetwear tricoté avec modelé, côtes, patchs et épingles.
  */
 export function renderHeadwear(config: AvatarConfig): string {
   if (config.style !== 'bonnet-court' && config.style !== 'bonnet-long') return '';
 
   const shadow = getAccentShadow(config.accentColor);
+  const light = getAccentLight(config.accentColor);
   const is3d = config.mode === '3d';
   const fill = is3d ? 'url(#a)' : config.accentColor;
-  const strokeAttr = is3d ? 'stroke="none"' : `stroke="${INK_COLOR}"`;
+  const gAttr = is3d ? 'stroke="none"' : `stroke="${INK_COLOR}" stroke-width="2.2"`;
   const dome =
-    `<g ${strokeAttr}>` +
-    `<path d="M52 68C52 24 76 16 102 16 128 16 150 28 148 68Z" fill="${fill}" stroke-width="2.2"/>` +
+    `<g ${gAttr} fill="${fill}">` +
+    `<path d="M52 68C52 24 76 16 102 16 128 16 150 28 148 68Z"/>` +
     `<path d="M106 17C130 20 149 34 148 68H118C120 42 115 24 106 17Z" fill="${shadow}" stroke="none"${is3d ? ' opacity=".4"' : ''}/>` +
-    `<path d="M50 64Q100 54 150 64L148 76Q100 66 52 76Z" fill="${fill}" stroke-width="2.2"/>` +
+    `<path d="M60 58C63 32 78 22 96 20Q78 30 72 60Z" fill="${light}" stroke="none" opacity=".28"/>` +
+    `<path d="M50 64Q100 54 150 64L148 76Q100 66 52 76Z"/>` +
     `<path d="M118 60Q134 61 150 64L148 76Q133 72 117 70Z" fill="${shadow}" stroke="none"${is3d ? ' opacity=".45"' : ''}/>` +
-    `<path d="M68 58v12M84 56v12M100 55v12M116 56v12M132 58v12" stroke="${is3d ? shadow : INK_COLOR}" stroke-width="1.6" opacity=".45"/></g>`;
+    `</g>`;
 
   if (config.style === 'bonnet-court') {
     const patch = is3d ? '' :
@@ -40,7 +40,6 @@ export function renderHeadwear(config: AvatarConfig): string {
 
   const pins = is3d ? '' :
     `<circle cx="118" cy="48" r="5.8" fill="${WHITE_COLOR}" stroke="${INK_COLOR}" stroke-width="1.4"/>` +
-    `<path d="M116 47v.1M120 47v.1" stroke="${INK_COLOR}" stroke-width="2.1"/>` +
-    `<path d="M122 57l14-4M123 61l12-3" stroke="${WHITE_COLOR}" stroke-width="1.8"/>`;
+    `<path d="M116 47v.1M120 47v.1M122 57l14-4" stroke="${INK_COLOR}" stroke-width="2.1"/>`;
   return is3d ? dome : `<g transform="rotate(-5 100 50)">${dome + renderDaisy(112, 32) + pins}</g>`;
 }

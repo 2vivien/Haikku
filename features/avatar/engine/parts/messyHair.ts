@@ -30,10 +30,9 @@ export function renderMessyHairFront(hair: HexColor, shadow: HexColor, is3d = fa
   const shade =
     'M126 17Q119 29 124 35Q138 26 151 29Q141 37 144 45Q156 44 164 53Q152 56 151 62' +
     'Q161 69 160 80Q150 82 146 89C141 72 128 52 108 38Q117 25 126 17Z' +
-    'M56 87Q66 78 71 67Q76 75 78 86Q88 79 95 66Q99 75 102 85Q109 77 112 65' +
-    'Q120 75 124 87Q131 79 134 69Q141 78 146 88C140 69 123 53 101 52C79 51 62 65 56 87Z';
+    'M56 87Q101 46 146 88Q136 65 101 52Q72 58 56 87Z';
   const layers = is3d
-    ? `<path d="M97 33Q84 54 81 82M110 38Q119 57 123 83M87 34Q72 47 63 66" fill="none" stroke="${shadow}" stroke-width="1.6" opacity=".6"/>`
+    ? `<path d="M97 33Q84 54 81 82M110 38Q119 57 123 83" fill="none" stroke="${shadow}" stroke-width="1.6" opacity=".6"/>`
     : `<path d="M97 33Q84 54 81 82M102 36Q104 58 102 83M110 38Q119 57 123 83M87 34Q72 47 63 66M62 42Q50 50 45 60M119 37Q134 47 145 62" fill="none" stroke="${INK_COLOR}" stroke-width="1.6" opacity=".7"/>`;
   const cloudFill = hair === SMILEY_COLOR ? CREAM_COLOR : SMILEY_COLOR;
   const clips = is3d ? '' :

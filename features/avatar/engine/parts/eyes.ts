@@ -1,46 +1,64 @@
-import { BLUSH_COLOR, INK_COLOR, SMILEY_COLOR, STICKER_RED, WHITE_COLOR, getAccentShadow } from '../palettes';
+import {
+  INK_COLOR, SMILEY_COLOR, STICKER_RED, WHITE_COLOR,
+  getAccentShadow, getHairShadow, getSkinFlush, getSkinShadow,
+} from '../palettes';
 import type { AvatarConfig } from '../types';
 
-function openEye(cx: number, cy: number, iris: string, dark: string, half: boolean, femme: boolean): string {
-  const lash = half
-    ? `M${cx - 11} ${cy - 2}Q${cx} ${cy - 4} ${cx + 11} ${cy - 2}`
-    : `M${cx - 11} ${cy - 1}Q${cx} ${cy - (femme ? 11 : 10)} ${cx + 11} ${cy - 1}`;
-  const wing = cx < 100
-    ? (femme ? `M${cx - 10} ${cy - 1}l-5-4m4 6l-4-1.5` : `M${cx - 10} ${cy - 1}l-3-3`)
-    : (femme ? `M${cx + 10} ${cy - 1}l5-4m-4 6l4-1.5` : `M${cx + 10} ${cy - 1}l3-3`);
-  return (
-    `<ellipse cx="${cx}" cy="${cy + 1}" rx="10" ry="${femme ? 9 : 8.5}" fill="${WHITE_COLOR}"/><circle cx="${cx}" cy="${cy + 1}" r="6.4" fill="${iris}"/>` +
-    `<path d="M${cx - 6} ${cy + 1}A6.4 6.4 0 0 1 ${cx + 6} ${cy + 1}Z" fill="${dark}" opacity=".7"/><circle cx="${cx}" cy="${cy + 1}" r="3.2" fill="${INK_COLOR}"/>` +
-    `<path d="M${cx - 4.4} ${cy - 1.5}a2 2 0 1 0 4 0a2 2 0 1 0-4 0M${cx + 1.5} ${cy + 3}a1 1 0 1 0 2 0a1 1 0 1 0-2 0" fill="${WHITE_COLOR}"/>` +
-    `<g fill="none" stroke="${INK_COLOR}"><path d="${lash} ${wing}" stroke-width="${femme ? 2.4 : 2.6}"/><path d="M${cx - 6} ${cy + 9}Q${cx} ${cy + 11} ${cx + 6} ${cy + 9}" stroke-width="1.2" opacity=".5"/></g>`
-  );
+const EYE_Y = 102;
+
+/** Amande oculaire (corniche supérieure variable selon l'ouverture de la paupière). */
+function almond(cx: number, top: number): string {
+  return `M${cx - 11} ${EYE_Y}Q${cx} ${top} ${cx + 11} ${EYE_Y}Q${cx} ${EYE_Y + 9} ${cx - 11} ${EYE_Y}Z`;
+}
+
+function browPath(expression: AvatarConfig['expression'], femme: boolean): string {
+  if (expression === 'surpris') return 'M69 85Q80 79 90 84M110 84Q120 79 131 85';
+  if (expression === 'cool' || expression === 'detendu') return `M69 ${femme ? 88 : 90}Q80 ${femme ? 85 : 88} 90 ${femme ? 88 : 91}M131 ${femme ? 88 : 90}Q120 ${femme ? 85 : 88} 110 ${femme ? 88 : 91}`;
+  return `M69 ${femme ? 88 : 89}Q80 ${femme ? 84 : 88} 90 91M131 ${femme ? 88 : 89}Q120 ${femme ? 84 : 88} 110 91`;
 }
 
 /**
- * Génère les yeux anime, cils, sourcils et stickers selon l'expression et le genre.
- * @param config Configuration résolue de l'avatar.
- * @returns Chaîne SVG du regard et des sourcils.
+ * Génère le regard : amandes sclérales, ombre de paupière, iris à reflets,
+ * cils, sourcils expressifs et stickers selon le genre.
  */
 export function renderEyes(config: AvatarConfig): string {
-  const femme = config.gender === 'femme';
+  const f = config.gender === 'femme';
+  const wink = config.expression === 'clin-doeil';
+  const half = config.expression === 'detendu' || config.expression === 'cool';
   const iris = config.accentColor;
   const dark = getAccentShadow(iris);
-  const brow = config.expression === 'clin-doeil' ? config.hairColor : INK_COLOR;
-  const bw = femme ? 2.1 : 2.7;
-  const brows = config.expression === 'surpris'
-    ? `<path d="M70 86Q80 80 89 85M111 85Q120 80 130 86" fill="none" stroke="${brow}" stroke-width="${bw}"/>`
-    : `<path d="M69 ${femme ? 88 : 89}Q80 ${femme ? 84 : 88} 90 91M131 ${femme ? 88 : 89}Q120 ${femme ? 84 : 88} 110 91" fill="none" stroke="${brow}" stroke-width="${bw}"/>`;
-  if (config.expression === 'clin-doeil') {
-    const wink = `<path d="M110 104Q120 97 131 104${femme ? 'l4-3' : ''}" fill="none" stroke="${INK_COLOR}" stroke-width="${femme ? 2.5 : 2.8}"/>`;
-    const star = `<polygon points="126,113 128,117 131,117 128,119 129,123 126,120 123,123 124,119 121,117 124,117" fill="${STICKER_RED}"/>`;
-    return brows + openEye(80, 102, iris, dark, false, femme) + wink + star;
-  }
+  const skinSh = getSkinShadow(config.skinColor);
+  const centers = wink ? [80] : [80, 120];
+  const top = EYE_Y - (half ? 5 : f ? 11 : 10);
+  const iy = half ? 105 : 103;
+  const r = half ? 5.2 : 6.4;
+  const almonds = centers.map((cx) => almond(cx, top)).join('');
+  const lidShade = centers
+    .map((cx) => `M${cx - 11} ${EYE_Y}Q${cx} ${top} ${cx + 11} ${EYE_Y}Q${cx} ${top + 4} ${cx - 11} ${EYE_Y}Z`)
+    .join('');
+  const lids = centers
+    .map((cx) => `M${cx - 11} ${EYE_Y - 1}Q${cx} ${top - 1} ${cx + 11} ${EYE_Y - 1}${cx < 100 ? (f ? 'm-21 1l-5-4m4 6l-4-1.5' : 'm-20 1l-3-3') : (f ? 'l5-4m-4 6l4-1.5' : 'l3-3')}`)
+    .join('');
+  const gaze =
+    `<path d="${almonds}" fill="${WHITE_COLOR}"/>` +
+    `<g fill="${iris}">${centers.map((cx) => `<circle cx="${cx}" cy="${iy}" r="${r}"/>`).join('')}</g>` +
+    `<g fill="${dark}" opacity=".62"><path d="${centers.map((cx) => `M${cx - r} ${iy}A${r} ${r} 0 0 1 ${cx + r} ${iy}Z`).join('')}"/></g>` +
+    `<g fill="${INK_COLOR}">${centers.map((cx) => `<circle cx="${cx}" cy="${iy}" r="${half ? 2.6 : 3.2}"/>`).join('')}</g>` +
+    `<path d="${centers.map((cx) => `M${cx - 4.4} ${iy - 2.5}a2 2 0 1 0 4 0a2 2 0 1 0-4 0M${cx + 1.5} ${iy + 2}a1 1 0 1 0 2 0a1 1 0 1 0-2 0`).join('')}" fill="${WHITE_COLOR}"/>` +
+    `<path d="${lidShade}" fill="${skinSh}" opacity=".18"/>` +
+    `<path d="${lids}" fill="none" stroke="${INK_COLOR}" stroke-width="${f ? 2.4 : 2.6}"/>` +
+    (half ? '' : `<path d="${centers.map((cx) => `M${cx - 6} ${EYE_Y + 9}Q${cx} ${EYE_Y + 11} ${cx + 6} ${EYE_Y + 9}`).join('')}" fill="none" stroke="${INK_COLOR}" stroke-width="1.1" opacity=".4"/>`);
+  const brow = `<path d="${browPath(config.expression, f)}" fill="none" stroke="${config.expression === 'clin-doeil' ? getHairShadow(config.hairColor) : INK_COLOR}" stroke-width="${f ? 2.1 : 2.7}"/>`;
   const cheeks = config.expression === 'sourire'
-    ? `<path d="M66 117a6 2.8 0 1 0 12 0a6 2.8 0 1 0-12 0M122 117a6 2.8 0 1 0 12 0a6 2.8 0 1 0-12 0" fill="${BLUSH_COLOR}" opacity=".35"/>`
+    ? `<path d="M66 117a6 2.8 0 1 0 12 0a6 2.8 0 1 0-12 0M122 117a6 2.8 0 1 0 12 0a6 2.8 0 1 0-12 0" fill="${getSkinFlush(config.skinColor)}" opacity=".5"/>`
     : '';
-  const half = config.expression === 'detendu' || config.expression === 'cool';
+  if (wink) {
+    return cheeks + gaze + brow +
+      `<path d="M110 104Q120 97 131 104${f ? 'l4-3' : ''}" fill="none" stroke="${INK_COLOR}" stroke-width="${f ? 2.5 : 2.8}"/>` +
+      `<polygon points="126,113 128,117 131,117 128,119 129,123 126,120 123,123 124,119 121,117 124,117" fill="${STICKER_RED}"/>`;
+  }
   const stars = config.expression === 'etoiles'
     ? `<path d="M80 96l2 4 4 2-4 1-2 4-2-4-4-1 4-2ZM120 96l2 4 4 2-4 1-2 4-2-4-4-1 4-2Z" fill="${SMILEY_COLOR}"/>`
     : '';
-  return brows + cheeks + openEye(80, 102, iris, dark, half, femme) + openEye(120, 102, iris, dark, half, femme) + stars;
+  return cheeks + gaze + brow + stars;
 }

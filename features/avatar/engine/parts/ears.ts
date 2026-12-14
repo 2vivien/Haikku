@@ -1,17 +1,18 @@
-import { CREAM_COLOR, INK_COLOR, WHITE_COLOR, getSkinShadow } from '../palettes';
+import { CREAM_COLOR, INK_COLOR, WHITE_COLOR, getSkinLight, getSkinShadow } from '../palettes';
 import type { AvatarConfig } from '../types';
 
 /**
- * Génère les oreilles stylisées avec accessoires streetwear (anneaux ou créoles).
- * @param config Configuration résolue de l'avatar.
- * @returns Chaîne SVG des oreilles et boucles.
+ * Génère les oreilles avec helix, conque et lobe, éclairées depuis le haut-gauche,
+ * puis les accessoires streetwear (anneaux ou clous).
  */
 export function renderEars(config: AvatarConfig): string {
-  const shadow = getSkinShadow(config.skinColor);
+  const sh = getSkinShadow(config.skinColor);
+  const light = getSkinLight(config.skinColor);
   const ears =
-    `<path d="M63 97C50 93 49 119 63 121Z" fill="${config.skinColor}" stroke="${INK_COLOR}" stroke-width="2.2"/>` +
-    `<path d="M137 97C150 93 151 119 137 121Z" fill="${shadow}" stroke="${INK_COLOR}" stroke-width="2.2"/>` +
-    `<path d="M60 102C55 102 55 113 61 115M140 102C145 102 145 113 139 115" fill="none" stroke="${INK_COLOR}" stroke-width="1.5" opacity=".45"/>`;
+    `<g stroke="${INK_COLOR}" stroke-width="2.2"><path d="M63 95C52 91 48 105 52 116Q56 124 64 121Z" fill="${config.skinColor}"/>` +
+    `<path d="M137 95C148 91 152 105 148 116Q144 124 136 121Z" fill="${sh}"/></g>` +
+    `<path d="M59 101C54 103 54 113 61 116M141 101C146 103 146 113 139 116" fill="none" stroke="${sh}" stroke-width="1.6" opacity=".7"/>` +
+    `<path d="M55 118q4 3 7-1" fill="none" stroke="${light}" stroke-width="1.4" opacity=".8"/>`;
   if (config.gender === 'femme') {
     return (
       ears +
@@ -22,7 +23,6 @@ export function renderEars(config: AvatarConfig): string {
   return (
     ears +
     `<g fill="${INK_COLOR}" stroke="${CREAM_COLOR}" stroke-width="1.2"><circle cx="57" cy="117" r="3.1"/><circle cx="143" cy="117" r="3.1"/></g>` +
-    `<circle cx="56" cy="116" r="1" fill="${WHITE_COLOR}"/>` +
-    `<path d="M54 101A3 3 0 1 0 54 106M53 107A2.5 2.5 0 1 0 53 111.5" fill="none" stroke="${CREAM_COLOR}" stroke-width="1.5"/>`
+    `<circle cx="56" cy="116" r="1" fill="${WHITE_COLOR}"/>`
   );
 }
