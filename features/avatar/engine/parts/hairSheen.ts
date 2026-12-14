@@ -1,8 +1,8 @@
 import { getHairLight } from '../palettes';
-import type { AvatarConfig, PortraitStyle } from '../types';
+import type { AvatarConfig, HairStyle } from '../types';
 
 /** Mèches de reflet spéculaire par coiffure, distinctes selon le genre. */
-const SHEEN: Record<PortraitStyle, readonly [string, string]> = {
+const SHEEN: Record<HairStyle, readonly [string, string]> = {
   'bonnet-court': ['M62 82Q78 66 96 68M108 66Q126 64 138 80', 'M64 80Q80 70 94 70M108 68Q124 68 136 80'],
   'bonnet-long': ['M58 92Q55 124 62 142M140 92Q144 124 137 142', 'M58 92Q55 116 60 132M141 92Q144 116 139 132'],
   pics: ['M72 30Q84 23 96 30M112 28Q126 32 134 44', 'M74 32Q86 26 96 32M112 30Q124 34 132 44'],

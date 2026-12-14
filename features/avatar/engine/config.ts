@@ -10,8 +10,8 @@ import {
   FRAMINGS,
   GENDERS,
   GLASSES_STYLES,
+  HAIR_STYLES,
   OUTFIT_STYLES,
-  PORTRAIT_STYLES,
   RENDER_MODES,
   type AvatarConfig,
   type AvatarOverrides,
@@ -117,7 +117,7 @@ export function buildConfig(
     : ensureContrast(bgColor, rawAccent, ACCENT_PALETTE);
 
   const style =
-    overrides.style ?? pickFrom(PORTRAIT_STYLES, createFieldRng(seed, 'style'));
+    overrides.style ?? pickFrom(HAIR_STYLES, createFieldRng(seed, 'style'));
 
   const expression =
     overrides.expression ??

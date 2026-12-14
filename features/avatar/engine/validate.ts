@@ -1,21 +1,22 @@
+import { createSeed } from './seed';
 import {
   EXPRESSIONS,
   FRAMINGS,
   GENDERS,
   GLASSES_STYLES,
+  HAIR_STYLES,
   OUTFIT_STYLES,
   OUTPUT_FORMATS,
-  PORTRAIT_STYLES,
   RENDER_MODES,
   type AvatarOverrides,
   type Expression,
   type Framing,
   type Gender,
   type GlassesStyle,
+  type HairStyle,
   type HexColor,
   type OutfitStyle,
   type OutputFormat,
-  type PortraitStyle,
   type RenderMode,
 } from './types';
 
@@ -52,13 +53,6 @@ export function normalizeHexColor(value: string): HexColor | null {
   }
   const clean = value.startsWith('#') ? value.slice(1) : value;
   return `#${clean.toUpperCase()}` as HexColor;
-}
-
-function generateEphemeralSeed(): string {
-  if (typeof globalThis.crypto?.randomUUID === 'function') {
-    return globalThis.crypto.randomUUID().slice(0, 16);
-  }
-  return `anon-${Date.now().toString(36)}`;
 }
 
 function parseIntStrict(raw: string): number | null {
@@ -109,7 +103,7 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
     seed = rawSeed;
     hasExplicitSeed = true;
   } else {
-    seed = generateEphemeralSeed();
+    seed = createSeed();
   }
 
   let size = DEFAULT_AVATAR_SIZE;
@@ -170,10 +164,10 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
   const accentRes = parseColorParam(params, 'accent');
   if (!accentRes.ok) return accentRes;
 
-  let style: PortraitStyle | undefined;
+  let style: HairStyle | undefined;
   const rawStyle = params.get('style');
   if (rawStyle !== null) {
-    if (!isOneOf(PORTRAIT_STYLES, rawStyle)) {
+    if (!isOneOf(HAIR_STYLES, rawStyle)) {
       return { ok: false, error: 'Style de coiffure non autorisé.' };
     }
     style = rawStyle;

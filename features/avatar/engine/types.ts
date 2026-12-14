@@ -24,7 +24,7 @@ export const FRAMINGS = ['tete', 'buste'] as const;
 export type Framing = (typeof FRAMINGS)[number];
 
 /** Styles de coiffure et couvre-chef disponibles. */
-export const PORTRAIT_STYLES = [
+export const HAIR_STYLES = [
   'bonnet-court',
   'bonnet-long',
   'pics',
@@ -36,7 +36,7 @@ export const PORTRAIT_STYLES = [
 ] as const;
 
 /** Type union des styles de coiffure autorisés. */
-export type PortraitStyle = (typeof PORTRAIT_STYLES)[number];
+export type HairStyle = (typeof HAIR_STYLES)[number];
 
 /** Expressions faciales supportées par le portrait. */
 export const EXPRESSIONS = [
@@ -86,7 +86,7 @@ export interface AvatarConfig {
   readonly skinColor: HexColor;
   readonly hairColor: HexColor;
   readonly accentColor: HexColor;
-  readonly style: PortraitStyle;
+  readonly style: HairStyle;
   readonly expression: Expression;
   readonly glasses: GlassesStyle;
   readonly outfit: OutfitStyle;
@@ -102,7 +102,7 @@ export interface AvatarOverrides {
   readonly skinColor?: HexColor;
   readonly hairColor?: HexColor;
   readonly accentColor?: HexColor;
-  readonly style?: PortraitStyle;
+  readonly style?: HairStyle;
   readonly expression?: Expression;
   readonly glasses?: GlassesStyle;
   readonly outfit?: OutfitStyle;

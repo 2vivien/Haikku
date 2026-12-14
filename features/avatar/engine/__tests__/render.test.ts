@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { buildConfig } from '../config';
 import { renderAvatarSvg } from '../render';
-import { EXPRESSIONS, FRAMINGS, GENDERS, GLASSES_STYLES, OUTFIT_STYLES, PORTRAIT_STYLES, RENDER_MODES } from '../types';
+import { EXPRESSIONS, FRAMINGS, GENDERS, GLASSES_STYLES, HAIR_STYLES, OUTFIT_STYLES, RENDER_MODES } from '../types';
 
 describe('renderAvatarSvg', () => {
   it('rend toutes les variantes (anime & 3D, homme/femme, tête seule et avec vêtement) droites et sous 6 Ko', () => {
     for (const mode of RENDER_MODES) {
       for (const gender of GENDERS) {
         for (const framing of FRAMINGS) {
-          for (const style of PORTRAIT_STYLES) {
+          for (const style of HAIR_STYLES) {
             for (const expression of EXPRESSIONS) {
               for (const glasses of GLASSES_STYLES) {
                 for (const outfit of OUTFIT_STYLES) {

@@ -1,8 +1,8 @@
 import { getAccentShadow, getHairShadow } from '../palettes';
-import type { AvatarConfig, PortraitStyle } from '../types';
+import type { AvatarConfig, HairStyle } from '../types';
 
 /** Mèches d'ombre par coiffure : [femme, homme]. */
-const DEPTH: Partial<Record<PortraitStyle, readonly [string, string]>> = {
+const DEPTH: Partial<Record<HairStyle, readonly [string, string]>> = {
   'bonnet-court': ['M66 78Q82 68 96 72M110 70Q126 68 136 78', 'M66 78Q82 70 96 74M110 72Q126 70 136 80'],
   carre: [
     'M66 82Q82 70 100 76M112 74Q130 72 138 86M62 98Q59 122 66 138M138 98Q141 122 134 138',
