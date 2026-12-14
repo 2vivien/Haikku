@@ -1,5 +1,7 @@
 'use client';
 
+import { ForceToggle } from './ForceToggle';
+
 interface VariantOption<T extends string | number> {
   readonly value: T;
   readonly label: string;
@@ -13,22 +15,21 @@ interface VariantControlProps<T extends string | number> {
   readonly forced: boolean;
   readonly onToggleForce: () => void;
   readonly onSelect: (value: T) => void;
+  readonly layout?: 'chips' | 'grid';
 }
 
-/** Sélecteur segmenté d'options discrètes avec bascule « forcer ». */
+/** Sélecteur d'options discrètes avec forçage explicite et état actif contrasté. */
 export function VariantControl<T extends string | number>({
-  id, label, options, value, forced, onToggleForce, onSelect,
+  id, label, options, value, forced, onToggleForce, onSelect, layout = 'chips',
 }: VariantControlProps<T>) {
+  const grid = layout === 'grid';
   return (
-    <fieldset className="space-y-2.5">
-      <div className="flex items-center justify-between gap-4">
-        <legend className="text-sm font-semibold text-slate-900">{label}</legend>
-        <label htmlFor={`${id}-force`} className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
-          <input id={`${id}-force`} type="checkbox" checked={forced} onChange={onToggleForce} className="h-4 w-4 rounded border-slate-300 accent-[#FF4500] focus-visible:ring-2 focus-visible:ring-[#FF4500]" />
-          <span>Forcer</span>
-        </label>
+    <div role="group" aria-labelledby={`${id}-label`} className="space-y-2">
+      <div className="flex items-center justify-between gap-3">
+        <span id={`${id}-label`} className="text-[12px] font-semibold text-ink">{label}</span>
+        <ForceToggle id={`${id}-force`} forced={forced} onToggle={onToggleForce} />
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className={grid ? 'grid grid-cols-1 gap-2 sm:grid-cols-2' : 'flex flex-wrap gap-1.5'}>
         {options.map((option) => {
           const active = value === option.value;
           return (
@@ -37,13 +38,13 @@ export function VariantControl<T extends string | number>({
               type="button"
               onClick={() => onSelect(option.value)}
               aria-pressed={active}
-              className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4500] whitespace-nowrap cursor-pointer ${active ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
+              className={`min-h-[34px] rounded-md border px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors cursor-pointer ${grid ? 'w-full truncate' : ''} ${active ? 'border-ink bg-ink text-canvas' : 'border-line bg-raised text-muted hover:border-line-strong hover:text-ink'}`}
             >
               {option.label}
             </button>
           );
         })}
       </div>
-    </fieldset>
+    </div>
   );
 }

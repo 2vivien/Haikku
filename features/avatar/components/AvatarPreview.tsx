@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { AvatarConfig } from '../engine/types';
 
 interface AvatarPreviewProps {
@@ -9,41 +9,46 @@ interface AvatarPreviewProps {
   readonly config: AvatarConfig;
 }
 
-/** Affiche l'aperçu principal du portrait généré côté client sans requête réseau. */
+/** Portrait principal sur fond d'atelier, avec fondu sobre à chaque changement. */
 export function AvatarPreview({ dataUri, seed, config }: AvatarPreviewProps) {
-  const safeAlt = `Avatar portrait pour la seed ${seed || 'mascotte'} (${config.mode}, ${config.gender}, ${config.style}, ${config.expression})`;
-  const modeLabel = config.mode === '3d' ? 'Effet 3D' : 'Anime 2D';
-  const framingLabel = config.framing === 'tete' ? 'Tête seule' : `Avec vêtement · ${config.outfit}`;
-  const genderLabel = config.gender === 'femme' ? 'Femme' : 'Homme';
+  const reduceMotion = useReducedMotion();
+  const signature = `${config.mode}-${config.gender}-${config.framing}-${config.style}-${config.expression}-${config.glasses}-${config.outfit}-${config.bgColor}-${config.skinColor}-${config.hairColor}-${config.accentColor}`;
+  const safeAlt = `Portrait pour la seed ${seed || 'mascotte'} (${config.mode}, ${config.gender}, ${config.style})`;
+  const details = [
+    config.mode === '3d' ? 'Effet 3D' : 'Anime 2D',
+    config.gender === 'femme' ? 'Femme' : 'Homme',
+    config.framing === 'tete' ? 'Tête seule' : `Avec vêtement · ${config.outfit}`,
+    config.style,
+  ];
 
   return (
-    <div className="flex flex-col items-center py-4">
-      <motion.div
-        key={`${config.mode}-${config.gender}-${config.framing}-${config.style}-${config.expression}-${config.glasses}-${config.outfit}`}
-        initial={{ scale: 0.97, opacity: 0.85 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-        className="rounded-full"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={dataUri}
-          alt={safeAlt}
-          width={264}
-          height={264}
-          referrerPolicy="no-referrer"
-          className="h-[240px] w-[240px] sm:h-[264px] sm:w-[264px] rounded-full select-none"
-        />
-      </motion.div>
-      <p className="mt-4 flex flex-wrap justify-center items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
-        <span className="font-sans font-semibold text-slate-700">{modeLabel}</span>
-        <span aria-hidden="true">·</span>
-        <span className="font-sans font-semibold text-slate-700">{genderLabel}</span>
-        <span aria-hidden="true">·</span>
-        <span className="font-sans font-semibold text-slate-700">{framingLabel}</span>
-        <span aria-hidden="true">·</span>
-        <span>{config.style}</span>
-      </p>
+    <div className="space-y-3">
+      <div className="flex min-h-[288px] items-center justify-center rounded-lg border border-line bg-inset p-6 sm:min-h-[336px]">
+        {dataUri ? (
+          <motion.div
+            key={signature}
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={dataUri}
+              alt={safeAlt}
+              width={280}
+              height={280}
+              referrerPolicy="no-referrer"
+              className="h-[224px] w-[224px] select-none rounded-full sm:h-[280px] sm:w-[280px]"
+            />
+          </motion.div>
+        ) : (
+          <p className="text-[13px] text-muted">Aucun aperçu disponible pour cette seed.</p>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[11px] text-subtle">
+        <span className="text-muted">{details.join(' · ')}</span>
+        <span>SVG · {config.size} px</span>
+      </div>
     </div>
   );
 }

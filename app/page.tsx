@@ -1,57 +1,54 @@
 'use client';
 
+import { motion, useReducedMotion } from 'motion/react';
 import { ActionBar } from '@/features/avatar/components/ActionBar';
 import { AvatarPreview } from '@/features/avatar/components/AvatarPreview';
 import { IntegrationBox } from '@/features/avatar/components/IntegrationBox';
 import { NeighborGallery } from '@/features/avatar/components/NeighborGallery';
+import { PanelHeader } from '@/features/avatar/components/PanelHeader';
 import { SeedField } from '@/features/avatar/components/SeedField';
 import { StudioControls } from '@/features/avatar/components/StudioControls';
 import { StudioHeader } from '@/features/avatar/components/StudioHeader';
 import { useStudioState } from '@/features/avatar/hooks/useStudioState';
 
-/** Page d'accueil du studio interactif d'avatars mascotte. */
+/** Atelier de création d'avatars : aperçu, réglages, galerie et intégration. */
 export default function HomePage() {
   const studio = useStudioState();
+  const reduceMotion = useReducedMotion();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <StudioHeader onRandomize={studio.randomizeSeed} />
-      <main id="atelier" className="mx-auto w-full max-w-[1200px] flex-1 space-y-6 px-6 py-8">
-        <div className="space-y-2">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl text-balance">
-            Générateur d&apos;avatars streetwear déterministe
-          </h1>
-          <p className="max-w-2xl text-base text-slate-600">
-            Une seed donne toujours le même portrait 2D (Streetwear Anime ou Effet 3D, tête seule ou avec vêtement) en SVG ou PNG.
+      <main id="atelier" className="mx-auto w-full max-w-[1280px] flex-1 px-5 pb-16 pt-7 sm:px-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">Studio / Atelier</p>
+            <h1 className="mt-1 font-display text-[22px] font-semibold tracking-tight text-ink">Créer un avatar</h1>
+          </div>
+          <p className="max-w-md text-[13px] leading-relaxed text-muted">
+            Choisissez une seed, ajustez le portrait, puis exportez-le en SVG ou en PNG.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.24 }}
+          className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12"
+        >
           <section
             aria-label="Aperçu et export"
-            className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-6"
+            className="space-y-4 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-[76px] lg:col-span-5"
           >
-            <SeedField
-              seed={studio.seed}
-              onChange={studio.setSeed}
-              onRandomize={studio.randomizeSeed}
-            />
-            <AvatarPreview
-              dataUri={studio.dataUri}
-              seed={studio.seed}
-              config={studio.config}
-            />
-            <ActionBar
-              seed={studio.seed}
-              svg={studio.svg}
-              apiPath={studio.apiPath}
-              pngApiPath={studio.pngApiPath}
-            />
+            <PanelHeader title="Aperçu" meta="Rendu local" />
+            <SeedField seed={studio.seed} onChange={studio.setSeed} onRandomize={studio.randomizeSeed} />
+            <AvatarPreview dataUri={studio.dataUri} seed={studio.seed} config={studio.config} />
+            <ActionBar seed={studio.seed} svg={studio.svg} apiPath={studio.apiPath} pngApiPath={studio.pngApiPath} />
           </section>
 
           <section
-            aria-label="Réglages de la mascotte"
-            className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6"
+            aria-label="Réglages du portrait"
+            className="rounded-lg border border-line bg-surface p-5 lg:col-span-7"
           >
             <StudioControls
               config={studio.config}
@@ -64,18 +61,24 @@ export default function HomePage() {
               onReset={studio.resetOverrides}
             />
           </section>
-        </div>
+        </motion.div>
 
-        <NeighborGallery
-          groups={studio.neighborGroups}
-          onSelectSeed={studio.selectNeighbor}
-        />
-        <IntegrationBox
-          apiPath={studio.apiPath}
-          size={studio.size}
-          onSizeChange={studio.setSize}
-        />
+        <div className="mt-10 space-y-8">
+          <NeighborGallery
+            groups={studio.neighborGroups}
+            activeSeed={studio.seed}
+            onSelectSeed={studio.selectNeighbor}
+          />
+          <IntegrationBox apiPath={studio.apiPath} size={studio.size} onSizeChange={studio.setSize} />
+        </div>
       </main>
+
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-5 py-4 text-[11px] text-subtle sm:px-8">
+          <span>Haikku · Studio d’avatars déterministes</span>
+          <span className="font-mono">GET /api/avatar</span>
+        </div>
+      </footer>
     </div>
   );
 }

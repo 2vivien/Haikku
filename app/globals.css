@@ -2,11 +2,54 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #0D0D0F;
+  --color-inset: #111114;
+  --color-surface: #16161A;
+  --color-raised: #1D1D22;
+  --color-line: #2A2A32;
+  --color-line-strong: #3C3C46;
+  --color-ink: #F4F4F6;
+  --color-muted: #A7A7B2;
+  --color-subtle: #8A8A95;
+  --color-accent: #FF4500;
+  --color-accent-hover: #FF5C21;
 }
 
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: var(--color-line);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--color-accent);
+  }
+
+  ::selection {
+    background: rgba(255, 69, 0, 0.3);
+    color: #FFFFFF;
+  }
+}
+
+/* Animations et transitions neutralisées pour les préférences système. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

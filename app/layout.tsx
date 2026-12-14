@@ -2,55 +2,49 @@ import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const plusJakarta = Plus_Jakarta_Sans({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
-  variable: '--font-display',
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-sans',
+  variable: '--font-dm',
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500'],
-  variable: '--font-mono',
+  variable: '--font-jetbrains',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Mascotte Studio — Générateur d’avatars SVG & PNG',
+  title: 'Haikku — Studio d’avatars SVG & PNG',
   description:
-    'Générateur déterministe d’avatars mascotte SVG et PNG avec API publique et studio interactif.',
+    'Studio de création d’avatars déterministes : une seed, un portrait reproductible, exportable en SVG ou en PNG via une URL publique.',
   openGraph: {
-    title: 'Mascotte Studio — Générateur d’avatars SVG & PNG',
+    title: 'Haikku — Studio d’avatars SVG & PNG',
     description:
-      'Générateur déterministe d’avatars mascotte SVG et PNG avec API publique et studio interactif.',
+      'Studio de création d’avatars déterministes avec export SVG, PNG et intégration par URL.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Mascotte Studio — Générateur d’avatars SVG & PNG',
+    title: 'Haikku — Studio d’avatars SVG & PNG',
     description:
-      'Générateur déterministe d’avatars mascotte SVG et PNG avec API publique et studio interactif.',
+      'Studio de création d’avatars déterministes avec export SVG, PNG et intégration par URL.',
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="fr"
-      className={`${plusJakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
-    >
-      <body
-        suppressHydrationWarning
-        className="min-h-screen bg-[#F8FAFC] text-[#0F172A] antialiased font-sans selection:bg-[#FF4500]/15 selection:text-[#FF4500]"
-      >
+    <html lang="fr" className={`${jakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}>
+      <body suppressHydrationWarning className="min-h-screen bg-canvas font-sans text-ink antialiased">
         {children}
       </body>
     </html>

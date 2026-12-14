@@ -8,38 +8,38 @@ interface SeedFieldProps {
   readonly onRandomize: () => void;
 }
 
-/** Champ de saisie de la seed déterministe avec bouton de tirage aléatoire. */
+/** Champ de saisie de la seed déterministe avec tirage aléatoire. */
 export function SeedField({ seed, onChange, onRandomize }: SeedFieldProps) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label htmlFor="seed-input" className="text-sm font-semibold text-slate-900">
-          Seed
-        </label>
-        <span className="text-xs text-slate-500 font-mono tabular-nums">
-          {seed.length}/64
-        </span>
+        <label htmlFor="seed-input" className="text-[12px] font-semibold text-ink">Seed</label>
+        <span className="font-mono text-[11px] text-subtle tabular-nums">{seed.length}/64</span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex gap-2">
         <input
           id="seed-input"
           type="text"
           value={seed}
           maxLength={64}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(event) => onChange(event.target.value)}
           placeholder="Ex. vivien, user_42..."
-          className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4500]"
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby="seed-help"
+          className="h-10 min-w-0 flex-1 rounded-md border border-line bg-inset px-3 font-mono text-[13px] text-ink placeholder:text-subtle focus-visible:border-accent"
         />
         <button
           type="button"
           onClick={onRandomize}
           aria-label="Tirer une seed aléatoire"
-          className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4500] whitespace-nowrap shrink-0 cursor-pointer"
+          title="Tirer une seed aléatoire"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-line bg-raised text-muted transition-colors hover:border-line-strong hover:text-ink cursor-pointer"
         >
-          <Dices className="h-4 w-4 text-[#FF4500]" aria-hidden="true" />
-          <span>Aléatoire</span>
+          <Dices className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
+      <p id="seed-help" className="text-[11px] leading-relaxed text-subtle">Une même seed reproduit toujours le même portrait.</p>
     </div>
   );
 }
