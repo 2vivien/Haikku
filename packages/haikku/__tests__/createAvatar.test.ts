@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAvatar, createSeed, getSeedVersion } from '../src/index';
+import { createAvatar, createAvatarBatch, createSeed, getSeedVersion } from '../src/index';
 
 describe('createAvatar', () => {
   it('produit le même SVG et le même data URI octet pour octet pour les mêmes entrées', () => {
@@ -82,6 +82,48 @@ describe('createAvatar', () => {
     expect(() => createAvatar({ size: 15 })).toThrow(/entier entre 16 et 1024/);
     expect(() => createAvatar({ size: 1025 })).toThrow(/entier entre 16 et 1024/);
     expect(() => createAvatar('texte')).toThrow(/Les options doivent être un objet/);
+  });
+});
+
+describe('createAvatarBatch', () => {
+  it('produit un lot déterministe aux seeds et SVG tous distincts', () => {
+    const input = { seed: 'v1-lot', count: 3 };
+    const first = createAvatarBatch(input);
+    const second = createAvatarBatch(input);
+
+    expect(first).toHaveLength(3);
+    expect(new Set(first.map((r) => r.seed)).size).toBe(3);
+    expect(new Set(first.map((r) => r.svg)).size).toBe(3);
+    expect(second).toEqual(first);
+    expect(second.map((r) => r.svg)).toEqual(first.map((r) => r.svg));
+    expect(second.map((r) => r.dataUri)).toEqual(first.map((r) => r.dataUri));
+  });
+
+  it('applique les surcharges à chaque élément du lot', () => {
+    const batch = createAvatarBatch({
+      seed: 'v1-lot', count: 4, mode: '3d', framing: 'tete', size: 96,
+    });
+
+    expect(batch).toHaveLength(4);
+    for (const avatar of batch) {
+      expect(avatar.config.mode).toBe('3d');
+      expect(avatar.config.framing).toBe('tete');
+      expect(avatar.config.size).toBe(96);
+      expect(avatar.svg).toContain('width="96" height="96"');
+    }
+  });
+
+  it('lève une TypeError sur un count invalide, une clé inconnue ou des options invalides', () => {
+    for (const count of [0, 101, 1.5, '3']) {
+      expect(() => createAvatarBatch({ seed: 'v1-lot', count })).toThrow(TypeError);
+      expect(() => createAvatarBatch({ seed: 'v1-lot', count })).toThrow(/Haikku: .*entier entre 1 et 100/);
+    }
+    expect(() => createAvatarBatch({ seed: 'v1-lot', count: 3, inconnu: true })).toThrow(TypeError);
+    expect(() => createAvatarBatch({ seed: 'v1-lot', count: 3, inconnu: true })).toThrow(/Haikku: .*inconnue/);
+    expect(() => createAvatarBatch({ seed: 'v1-lot', count: 3, mode: 'voxel' })).toThrow(/Haikku: .*valeurs autorisées/);
+    expect(() => createAvatarBatch(null)).toThrow(/Haikku: .*objet/);
+    expect(() => createAvatarBatch([])).toThrow(TypeError);
+    expect(() => createAvatarBatch('texte')).toThrow(TypeError);
   });
 });
 

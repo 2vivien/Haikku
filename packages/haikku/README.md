@@ -53,6 +53,24 @@ Elle retourne :
 | `dataUri` | `data:image/svg+xml;charset=utf-8,` suivi du SVG encodé |
 | `output` | `dataUri` si `format: 'dataUri'`, sinon `svg` |
 
+## Génération par lot
+
+`createAvatarBatch(input)` génère plusieurs avatars en un seul appel. Les seeds sont
+dérivées de la seed de base par `fnv1a32` avec un index de lot : chaque avatar est
+reproductible et distinct des autres. `count` doit être un entier entre 1 et 100 inclus ;
+les autres clés suivent la même liste blanche stricte que `createAvatar`.
+
+```js
+import { createAvatarBatch } from 'haikku';
+
+const avatars = createAvatarBatch({ seed: 'v1-lot', count: 3, mode: 'anime' });
+// tableau de 3 AvatarResult : seed, config, svg, dataUri et output
+```
+
+Sans `seed` fournie, une seed de base est créée par `createSeed()` puis dérivée de la
+même façon. Les surcharges d'options (`mode`, `size`, couleurs…) s'appliquent à chaque
+élément du lot.
+
 ## Options
 
 Toutes les options sont optionnelles. Les couleurs sont normalisées en `#RRGGBB`
@@ -81,6 +99,8 @@ Les valeurs autorisées sont aussi exportées depuis `haikku` : `RENDER_MODES`,
 `AvatarConfig`, `AvatarOverrides`, `HexColor`, `Palette`. Sont également ré-exportés
 `validateAvatarOptions`, `buildConfig`, `ensureContrast`, `perceptualLightness`,
 `renderAvatarSvg`, `fnv1a32`, `mulberry32`, `createFieldRng` et `pickFrom`.
+Le point d'entrée principal exporte aussi `createAvatarBatch` et le type
+`AvatarBatchOptions` (`count` en plus des options d'un avatar).
 
 ## React (`haikku/react`)
 

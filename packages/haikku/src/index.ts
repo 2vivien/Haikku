@@ -11,6 +11,7 @@ export { buildConfig, ensureContrast, perceptualLightness } from '../../../featu
 export { renderAvatarSvg } from '../../../features/avatar/engine/render';
 export * from '../../../features/avatar/engine/types';
 export { fnv1a32, mulberry32, createFieldRng, pickFrom } from '../../../features/avatar/engine/hash';
+export { createAvatarBatch, type AvatarBatchOptions } from './batch';
 
 /** Résultat complet d'une génération d'avatar. */
 export interface AvatarResult {
