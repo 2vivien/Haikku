@@ -9,11 +9,12 @@ Interface de l'atelier Haikku : fond neutre sombre, une seule couleur d'accent, 
 - `ControlSection.tsx` : rubrique de réglages séparée par un filet, sans carte imbriquée.
 - `CopyButton.tsx` : copie presse-papiers avec retour d'état et nettoyage du minuteur.
 - `ForceToggle.tsx` : bascule « Forcer / Forcé » partagée par tous les contrôles.
+- `RandomizePartButton.tsx` : bouton iconique « Mélanger cette partie », branché sur `randomizePart` via `usePartRandomizer()`.
 
 ## Aperçu et export
 
 - `SeedField.tsx` : saisie de seed, compteur, tirage aléatoire et aide contextuelle.
-- `AvatarPreview.tsx` : grand portrait sur fond d'atelier, légende texte discrète, fondu d'entrée (opacity seule) et état vide.
+- `AvatarPreview.tsx` : portrait à la taille choisie (plafonnée à 280 px par le panneau), légende texte discrète, fondu d'entrée (opacity seule) et état vide.
 - `ActionBar.tsx` : téléchargements SVG/PNG, copie du SVG ou de l'URL, états de chargement et d'erreur.
 
 ## Réglages

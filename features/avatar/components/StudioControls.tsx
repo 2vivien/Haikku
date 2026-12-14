@@ -43,26 +43,26 @@ export function StudioControls({
         )}
       </PanelHeader>
       <ControlSection title="Rendu" hint="Mode et cadrage">
-        <VariantControl id="group" label="Famille de portraits" layout="grid" options={GROUP_CHOICES} value={groupValue} forced={forced.mode || forced.framing} onToggleForce={onToggleGroupForce} onSelect={onSelectGroup} />
+        <VariantControl id="group" label="Famille de portraits" layout="grid" part="rendu" options={GROUP_CHOICES} value={groupValue} forced={forced.mode || forced.framing} onToggleForce={onToggleGroupForce} onSelect={onSelectGroup} />
       </ControlSection>
       <ControlSection title="Visage">
         <div className="space-y-4">
-          <VariantControl id="gender" label="Genre" options={GENDER_OPTS} value={config.gender} forced={forced.gender} onToggleForce={() => onToggleForce('gender')} onSelect={(v) => render('gender', v)} />
-          <VariantControl id="style" label="Coiffure et couvre-chef" options={STYLE_OPTS} value={config.style} forced={forced.style} onToggleForce={() => onToggleForce('style')} onSelect={(v) => render('style', v)} />
-          <VariantControl id="expr" label="Expression" options={EXP_OPTS} value={config.expression} forced={forced.expression} onToggleForce={() => onToggleForce('expression')} onSelect={(v) => render('expression', v)} />
-          <VariantControl id="glasses" label="Lunettes" options={GLASSES_OPTS} value={config.glasses} forced={forced.glasses} onToggleForce={() => onToggleForce('glasses')} onSelect={(v) => render('glasses', v)} />
+          <VariantControl id="gender" label="Genre" part="gender" options={GENDER_OPTS} value={config.gender} forced={forced.gender} onToggleForce={() => onToggleForce('gender')} onSelect={(v) => render('gender', v)} />
+          <VariantControl id="style" label="Coiffure et couvre-chef" part="style" options={STYLE_OPTS} value={config.style} forced={forced.style} onToggleForce={() => onToggleForce('style')} onSelect={(v) => render('style', v)} />
+          <VariantControl id="expr" label="Expression" part="expression" options={EXP_OPTS} value={config.expression} forced={forced.expression} onToggleForce={() => onToggleForce('expression')} onSelect={(v) => render('expression', v)} />
+          <VariantControl id="glasses" label="Lunettes" part="glasses" options={GLASSES_OPTS} value={config.glasses} forced={forced.glasses} onToggleForce={() => onToggleForce('glasses')} onSelect={(v) => render('glasses', v)} />
         </div>
       </ControlSection>
       <ControlSection title="Couleurs" hint="Palette du portrait">
         <div className="space-y-4">
-          <ColorControl id="bg" label="Fond" palette={BG_PALETTE} value={config.bgColor} forced={forced.bgColor} onToggleForce={() => onToggleForce('bgColor')} onSelect={(c) => render('bgColor', c)} />
-          <ColorControl id="skin" label="Peau" palette={SKIN_PALETTE} value={config.skinColor} forced={forced.skinColor} onToggleForce={() => onToggleForce('skinColor')} onSelect={(c) => render('skinColor', c)} />
-          <ColorControl id="hair" label="Cheveux" palette={HAIR_PALETTE} value={config.hairColor} forced={forced.hairColor} onToggleForce={() => onToggleForce('hairColor')} onSelect={(c) => render('hairColor', c)} />
-          <ColorControl id="accent" label="Bonnet, iris et tenue" palette={ACCENT_PALETTE} value={config.accentColor} forced={forced.accentColor} onToggleForce={() => onToggleForce('accentColor')} onSelect={(c) => render('accentColor', c)} />
+          <ColorControl id="bg" label="Fond" part="bgColor" palette={BG_PALETTE} value={config.bgColor} forced={forced.bgColor} onToggleForce={() => onToggleForce('bgColor')} onSelect={(c) => render('bgColor', c)} />
+          <ColorControl id="skin" label="Peau" part="skinColor" palette={SKIN_PALETTE} value={config.skinColor} forced={forced.skinColor} onToggleForce={() => onToggleForce('skinColor')} onSelect={(c) => render('skinColor', c)} />
+          <ColorControl id="hair" label="Cheveux" part="hairColor" palette={HAIR_PALETTE} value={config.hairColor} forced={forced.hairColor} onToggleForce={() => onToggleForce('hairColor')} onSelect={(c) => render('hairColor', c)} />
+          <ColorControl id="accent" label="Bonnet, iris et tenue" part="accentColor" palette={ACCENT_PALETTE} value={config.accentColor} forced={forced.accentColor} onToggleForce={() => onToggleForce('accentColor')} onSelect={(c) => render('accentColor', c)} />
         </div>
       </ControlSection>
       <ControlSection title="Tenue" hint="Passe en cadrage avec vêtement">
-        <VariantControl id="outfit" label="Type de vêtement" options={OUTFIT_OPTS} value={config.outfit} forced={forced.outfit} onToggleForce={() => onToggleForce('outfit')} onSelect={(v) => render('outfit', v)} />
+        <VariantControl id="outfit" label="Type de vêtement" part="outfit" options={OUTFIT_OPTS} value={config.outfit} forced={forced.outfit} onToggleForce={() => onToggleForce('outfit')} onSelect={(v) => render('outfit', v)} />
       </ControlSection>
     </div>
   );

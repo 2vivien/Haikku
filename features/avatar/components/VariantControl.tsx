@@ -1,6 +1,8 @@
 'use client';
 
+import type { PartKey } from '../hooks/partKeys';
 import { ForceToggle } from './ForceToggle';
+import { RandomizePartButton } from './RandomizePartButton';
 
 interface VariantOption<T extends string | number> {
   readonly value: T;
@@ -16,18 +18,22 @@ interface VariantControlProps<T extends string | number> {
   readonly onToggleForce: () => void;
   readonly onSelect: (value: T) => void;
   readonly layout?: 'chips' | 'grid';
+  readonly part?: PartKey;
 }
 
 /** Sélecteur d'options discrètes avec forçage explicite et état actif contrasté. */
 export function VariantControl<T extends string | number>({
-  id, label, options, value, forced, onToggleForce, onSelect, layout = 'chips',
+  id, label, options, value, forced, onToggleForce, onSelect, layout = 'chips', part,
 }: VariantControlProps<T>) {
   const grid = layout === 'grid';
   return (
     <div role="group" aria-labelledby={`${id}-label`} className="space-y-2">
       <div className="flex items-center justify-between gap-3">
         <span id={`${id}-label`} className="text-[12px] font-semibold text-ink">{label}</span>
-        <ForceToggle id={`${id}-force`} forced={forced} onToggle={onToggleForce} />
+        <div className="flex shrink-0 items-center gap-2">
+          {part && <RandomizePartButton part={part} label={label} />}
+          <ForceToggle id={`${id}-force`} forced={forced} onToggle={onToggleForce} />
+        </div>
       </div>
       <div className={grid ? 'grid grid-cols-1 gap-2 sm:grid-cols-2' : 'flex flex-wrap gap-1.5'}>
         {options.map((option) => {

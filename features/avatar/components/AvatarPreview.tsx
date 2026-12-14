@@ -9,9 +9,13 @@ interface AvatarPreviewProps {
   readonly config: AvatarConfig;
 }
 
+/** Au-delà, l'aperçu est plafonné par la largeur du panneau, sans agrandir le SVG. */
+const MAX_DISPLAY_SIZE = 280;
+
 /** Portrait principal sur fond d'atelier, avec fondu sobre à chaque changement. */
 export function AvatarPreview({ dataUri, seed, config }: AvatarPreviewProps) {
   const reduceMotion = useReducedMotion();
+  const displaySize = Math.min(config.size, MAX_DISPLAY_SIZE);
   const signature = `${config.mode}-${config.gender}-${config.framing}-${config.style}-${config.expression}-${config.glasses}-${config.outfit}-${config.bgColor}-${config.skinColor}-${config.hairColor}-${config.accentColor}`;
   const safeAlt = `Portrait pour la seed ${seed || 'mascotte'} (${config.mode}, ${config.gender}, ${config.style})`;
   const details = [
@@ -30,15 +34,16 @@ export function AvatarPreview({ dataUri, seed, config }: AvatarPreviewProps) {
             initial={reduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
+            style={{ width: displaySize, maxWidth: '100%', aspectRatio: '1 / 1' }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={dataUri}
               alt={safeAlt}
-              width={280}
-              height={280}
+              width={displaySize}
+              height={displaySize}
               referrerPolicy="no-referrer"
-              className="h-[224px] w-[224px] select-none rounded-full sm:h-[280px] sm:w-[280px]"
+              className="h-full w-full select-none rounded-full"
             />
           </motion.div>
         ) : (

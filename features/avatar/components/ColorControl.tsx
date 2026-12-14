@@ -3,7 +3,9 @@
 import { Check } from 'lucide-react';
 import { perceptualLightness } from '../engine/config';
 import type { HexColor, Palette } from '../engine/types';
+import type { PartKey } from '../hooks/partKeys';
 import { ForceToggle } from './ForceToggle';
+import { RandomizePartButton } from './RandomizePartButton';
 
 interface ColorControlProps {
   readonly id: string;
@@ -13,17 +15,21 @@ interface ColorControlProps {
   readonly forced: boolean;
   readonly onToggleForce: () => void;
   readonly onSelect: (color: HexColor) => void;
+  readonly part?: PartKey;
 }
 
 /** Sélecteur de palette par pastilles avec valeur hex et forçage explicite. */
-export function ColorControl({ id, label, palette, value, forced, onToggleForce, onSelect }: ColorControlProps) {
+export function ColorControl({ id, label, palette, value, forced, onToggleForce, onSelect, part }: ColorControlProps) {
   return (
     <div role="group" aria-labelledby={`${id}-label`} className="space-y-2">
       <div className="flex items-center justify-between gap-3">
         <span id={`${id}-label`} className="text-[12px] font-semibold text-ink">
           {label} <span className="ml-1 font-mono text-[11px] font-normal text-subtle">{value}</span>
         </span>
-        <ForceToggle id={`${id}-force`} forced={forced} onToggle={onToggleForce} />
+        <div className="flex shrink-0 items-center gap-2">
+          {part && <RandomizePartButton part={part} label={label} />}
+          <ForceToggle id={`${id}-force`} forced={forced} onToggle={onToggleForce} />
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {palette.map((color) => {

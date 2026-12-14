@@ -1,11 +1,15 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildConfig } from '../engine/config';
 import { renderAvatarSvg } from '../engine/render';
 import type { AvatarConfig, AvatarOverrides, Framing, RenderMode } from '../engine/types';
 import { buildAvatarApiPath, svgToDataUri, type ForcedParts } from './avatarUrl';
 import type { AvatarGroupId } from './controlOptions';
+import { findMixedSeed } from './mixPart';
+import type { PartKey } from './partKeys';
+import { registerPartRandomizer } from './partRandomizer';
+import { SEED_WORDS } from './seedWords';
 
 const INITIAL_FORCED: ForcedParts = {
   mode: false,
@@ -20,8 +24,6 @@ const INITIAL_FORCED: ForcedParts = {
   glasses: false,
   outfit: false,
 };
-
-const SEED_WORDS = ['kuro', 'neon', 'pixel', 'shibuya', 'nova', 'zephyr', 'pop', 'yuzu'];
 
 export interface NeighborPreview {
   readonly seed: string;
@@ -71,9 +73,9 @@ export function useStudioState() {
       expression: forced.expression ? overrides.expression : undefined,
       glasses: forced.glasses ? overrides.glasses : undefined,
       outfit: forced.outfit ? overrides.outfit : undefined,
-      size: 256,
+      size,
     }),
-    [forced, overrides]
+    [forced, overrides, size]
   );
 
   const config: AvatarConfig = useMemo(
@@ -116,12 +118,10 @@ export function useStudioState() {
   }, []);
 
   const toggleForce = useCallback(<K extends keyof ForcedParts>(key: K) => {
-    setForced((prev) => {
-      const nextVal = !prev[key];
-      if (nextVal) setOverrides((o) => ({ ...o, [key]: o[key] ?? config[key] }));
-      return { ...prev, [key]: nextVal };
-    });
-  }, [config]);
+    const nextVal = !forced[key];
+    if (nextVal) setOverrides((o) => ({ ...o, [key]: o[key] ?? config[key] }));
+    setForced((prev) => ({ ...prev, [key]: nextVal }));
+  }, [config, forced]);
 
   const selectGroup = useCallback((groupId: AvatarGroupId) => {
     const [mode, framing] = groupId.split('-') as [RenderMode, Framing];
@@ -142,11 +142,22 @@ export function useStudioState() {
   }, []);
 
   const randomizeSeed = useCallback(() => setSeed(createRandomSeed()), []);
+
+  /** Mélange une partie : dérive un seed jusqu'à ce qu'un champ libre de la partie change. */
+  const randomizePart = useCallback((key: PartKey) => {
+    const nextSeed = findMixedSeed(effectiveSeed, key, config, activeOverrides, forced);
+    if (nextSeed !== null) setSeed(nextSeed);
+  }, [activeOverrides, config, effectiveSeed, forced]);
+
+  const randomizeRef = useRef(randomizePart);
+  useEffect(() => { randomizeRef.current = randomizePart; }, [randomizePart]);
+  useEffect(() => registerPartRandomizer((key) => randomizeRef.current(key)), []);
+
   const resetOverrides = useCallback(() => { setForced(INITIAL_FORCED); setOverrides({}); }, []);
   const activeOverrideCount = Object.values(forced).filter(Boolean).length;
 
   return {
     seed, setSeed, size, setSize, config, svg, dataUri, forced, neighborGroups, apiPath, pngApiPath,
-    activeOverrideCount, updateOverride, toggleForce, selectGroup, toggleGroupForce, selectNeighbor, randomizeSeed, resetOverrides,
+    activeOverrideCount, updateOverride, toggleForce, selectGroup, toggleGroupForce, selectNeighbor, randomizeSeed, randomizePart, resetOverrides,
   };
 }
