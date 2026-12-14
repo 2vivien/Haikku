@@ -1,0 +1,48 @@
+{
+  "name": "haikku",
+  "version": "0.1.0",
+  "description": "Générateur d'avatars SVG déterministes, avec adaptateurs React et Node.",
+  "license": "MIT",
+  "type": "commonjs",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/packages/haikku/src/index.js",
+  "types": "./dist/packages/haikku/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/haikku/src/index.d.ts",
+      "require": "./dist/packages/haikku/src/index.js",
+      "default": "./dist/packages/haikku/src/index.js"
+    },
+    "./react": {
+      "types": "./dist/packages/haikku/src/react.d.ts",
+      "require": "./dist/packages/haikku/src/react.js",
+      "default": "./dist/packages/haikku/src/react.js"
+    },
+    "./node": {
+      "types": "./dist/packages/haikku/src/node.d.ts",
+      "require": "./dist/packages/haikku/src/node.js",
+      "default": "./dist/packages/haikku/src/node.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc -p ../../tsconfig.build.json",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "@resvg/resvg-js": {
+      "optional": true
+    }
+  }
+}

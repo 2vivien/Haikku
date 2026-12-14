@@ -12,6 +12,9 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['features/**/__tests__/**/*.test.ts'],
+    include: [
+      'features/**/__tests__/**/*.test.ts',
+      'packages/**/__tests__/**/*.test.ts',
+    ],
   },
 });

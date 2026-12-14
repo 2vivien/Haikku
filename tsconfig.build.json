@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "declaration": true,
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "allowImportingTsExtensions": false,
+    "jsx": "react-jsx",
+    "rootDir": ".",
+    "outDir": "packages/haikku/dist",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node", "react"]
+  },
+  "include": [
+    "features/avatar/engine/**/*.ts",
+    "packages/haikku/src/**/*.ts",
+    "packages/haikku/src/**/*.tsx"
+  ],
+  "exclude": ["**/__tests__/**", "node_modules", ".next"]
+}
