@@ -12,6 +12,7 @@ import {
   GLASSES_STYLES,
   OUTFIT_STYLES,
   PORTRAIT_STYLES,
+  RENDER_MODES,
   type AvatarConfig,
   type AvatarOverrides,
   type HexColor,
@@ -84,6 +85,9 @@ export function buildConfig(
   seed: string,
   overrides: AvatarOverrides = {}
 ): AvatarConfig {
+  const mode =
+    overrides.mode ?? pickFrom(RENDER_MODES, createFieldRng(seed, 'mode'));
+
   const gender =
     overrides.gender ?? pickFrom(GENDERS, createFieldRng(seed, 'gender'));
 
@@ -130,6 +134,7 @@ export function buildConfig(
   const size = overrides.size ?? DEFAULT_AVATAR_SIZE;
 
   return {
+    mode,
     gender,
     framing,
     bgColor,

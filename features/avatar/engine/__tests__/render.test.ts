@@ -1,39 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import { buildConfig } from '../config';
 import { renderAvatarSvg } from '../render';
-import { EXPRESSIONS, FRAMINGS, GENDERS, GLASSES_STYLES, OUTFIT_STYLES, PORTRAIT_STYLES } from '../types';
+import { EXPRESSIONS, FRAMINGS, GENDERS, GLASSES_STYLES, OUTFIT_STYLES, PORTRAIT_STYLES, RENDER_MODES } from '../types';
 
 describe('renderAvatarSvg', () => {
-  it('rend toutes les variantes (homme/femme, tête seule et avec vêtement) droites et sous 6 Ko', () => {
-    for (const gender of GENDERS) {
-      for (const framing of FRAMINGS) {
-        for (const style of PORTRAIT_STYLES) {
-          for (const expression of EXPRESSIONS) {
-            for (const glasses of GLASSES_STYLES) {
-              for (const outfit of OUTFIT_STYLES) {
-                const config = buildConfig('snapshot-ref', {
-                  gender,
-                  framing,
-                  style,
-                  expression,
-                  glasses,
-                  outfit,
-                });
-                const svg = renderAvatarSvg(config);
+  it('rend toutes les variantes (anime & 3D, homme/femme, tête seule et avec vêtement) droites et sous 6 Ko', () => {
+    for (const mode of RENDER_MODES) {
+      for (const gender of GENDERS) {
+        for (const framing of FRAMINGS) {
+          for (const style of PORTRAIT_STYLES) {
+            for (const expression of EXPRESSIONS) {
+              for (const glasses of GLASSES_STYLES) {
+                for (const outfit of OUTFIT_STYLES) {
+                  const config = buildConfig('snapshot-ref', {
+                    mode,
+                    gender,
+                    framing,
+                    style,
+                    expression,
+                    glasses,
+                    outfit,
+                  });
+                  const svg = renderAvatarSvg(config);
 
-                expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
-                expect(svg.endsWith('</svg>')).toBe(true);
-                expect(svg).toContain('viewBox="0 0 200 200"');
-                expect(svg).toMatch(/translate\(100 (104|84)\) scale\((1\.04|0\.9)\) translate\(-100 -94\)/);
+                  expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
+                  expect(svg.endsWith('</svg>')).toBe(true);
+                  expect(svg).toContain('viewBox="0 0 200 200"');
+                  expect(svg).toMatch(/translate\(100 (104|84)\) scale\((1\.04|0\.9)\) translate\(-100 -94\)/);
 
-                const lower = svg.toLowerCase();
-                expect(lower).not.toContain('<image');
-                expect(lower).not.toContain('filter');
-                expect(lower).not.toContain('<script');
-                expect(lower).not.toContain('font');
-                expect(lower).not.toContain('javascript:');
+                  const lower = svg.toLowerCase();
+                  expect(lower).not.toContain('<image');
+                  expect(lower).not.toContain('filter');
+                  expect(lower).not.toContain('<script');
+                  expect(lower).not.toContain('font');
+                  expect(lower).not.toContain('javascript:');
 
-                expect(Buffer.byteLength(svg, 'utf8')).toBeLessThan(6000);
+                  expect(Buffer.byteLength(svg, 'utf8')).toBeLessThan(6000);
+                }
               }
             }
           }
@@ -42,6 +45,9 @@ describe('renderAvatarSvg', () => {
     }
     expect(renderAvatarSvg(buildConfig('g-diff', { gender: 'homme' }))).not.toBe(
       renderAvatarSvg(buildConfig('g-diff', { gender: 'femme' }))
+    );
+    expect(renderAvatarSvg(buildConfig('m-diff', { mode: 'anime' }))).not.toBe(
+      renderAvatarSvg(buildConfig('m-diff', { mode: '3d' }))
     );
   });
 

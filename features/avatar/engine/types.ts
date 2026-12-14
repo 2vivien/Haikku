@@ -1,9 +1,15 @@
 /**
- * Types stricts et énumérations fermées du moteur d'avatar streetwear anime.
+ * Types stricts et énumérations fermées du moteur d'avatar streetwear & effet 3D.
  */
 
 /** Couleur hexadécimale stricte au format #RRGGBB. */
 export type HexColor = `#${string}`;
+
+/** Rendus visuels disponibles : 2D anime cel-shaded ou 2D effet 3D doux. */
+export const RENDER_MODES = ['anime', '3d'] as const;
+
+/** Type union des rendus visuels autorisés. */
+export type RenderMode = (typeof RENDER_MODES)[number];
 
 /** Genres disponibles pour l'adaptation du visage, du regard et des détails. */
 export const GENDERS = ['homme', 'femme'] as const;
@@ -17,12 +23,16 @@ export const FRAMINGS = ['tete', 'buste'] as const;
 /** Type union des cadrages autorisés. */
 export type Framing = (typeof FRAMINGS)[number];
 
-/** Styles de coiffure et couvre-chef inspirés des portraits de référence. */
+/** Styles de coiffure et couvre-chef disponibles. */
 export const PORTRAIT_STYLES = [
   'bonnet-court',
   'bonnet-long',
   'pics',
   'carre',
+  'casquette',
+  'casque',
+  'tresses',
+  'chignons',
 ] as const;
 
 /** Type union des styles de coiffure autorisés. */
@@ -69,6 +79,7 @@ export type Palette = readonly HexColor[];
 
 /** Configuration complète et résolue nécessaire au rendu d'un avatar. */
 export interface AvatarConfig {
+  readonly mode: RenderMode;
   readonly gender: Gender;
   readonly framing: Framing;
   readonly bgColor: HexColor;
@@ -84,6 +95,7 @@ export interface AvatarConfig {
 
 /** Surcharges partielles appliquées par-dessus la configuration dérivée de la seed. */
 export interface AvatarOverrides {
+  readonly mode?: RenderMode;
   readonly gender?: Gender;
   readonly framing?: Framing;
   readonly bgColor?: HexColor;

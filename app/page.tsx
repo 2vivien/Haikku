@@ -22,7 +22,7 @@ export default function HomePage() {
             Générateur d&apos;avatars streetwear déterministe
           </h1>
           <p className="max-w-2xl text-base text-slate-600">
-            Une seed donne toujours le même portrait anime pop-art en SVG ou PNG, prêt à intégrer via une simple balise image.
+            Une seed donne toujours le même portrait 2D (Streetwear Anime ou Effet 3D, tête seule ou avec vêtement) en SVG ou PNG.
           </p>
         </div>
 
@@ -59,14 +59,15 @@ export default function HomePage() {
               activeOverrideCount={studio.activeOverrideCount}
               onToggleForce={studio.toggleForce}
               onUpdateOverride={studio.updateOverride}
+              onSelectGroup={studio.selectGroup}
+              onToggleGroupForce={studio.toggleGroupForce}
               onReset={studio.resetOverrides}
             />
           </section>
         </div>
 
         <NeighborGallery
-          headNeighbors={studio.headNeighbors}
-          outfitNeighbors={studio.outfitNeighbors}
+          groups={studio.neighborGroups}
           onSelectSeed={studio.selectNeighbor}
         />
         <IntegrationBox

@@ -1,3 +1,17 @@
+export const GROUP_OPTS = [
+  { value: 'anime-tete', label: '1 · Streetwear tête seule' },
+  { value: 'anime-buste', label: '2 · Streetwear avec vêtement' },
+  { value: '3d-tete', label: '3 · Effet 3D tête seule' },
+  { value: '3d-buste', label: '4 · Effet 3D avec vêtement' },
+] as const;
+
+export type AvatarGroupId = (typeof GROUP_OPTS)[number]['value'];
+
+export const MODE_OPTS = [
+  { value: 'anime', label: 'Anime 2D' },
+  { value: '3d', label: 'Effet 3D' },
+] as const;
+
 export const GENDER_OPTS = [
   { value: 'homme', label: 'Homme' },
   { value: 'femme', label: 'Femme' },
@@ -13,6 +27,10 @@ export const STYLE_OPTS = [
   { value: 'bonnet-long', label: 'Bonnet long' },
   { value: 'pics', label: 'Mèches anime' },
   { value: 'carre', label: 'Carré pop' },
+  { value: 'casquette', label: 'Casquette' },
+  { value: 'casque', label: 'Casque audio' },
+  { value: 'tresses', label: 'Tresses' },
+  { value: 'chignons', label: 'Chignons' },
 ] as const;
 
 export const EXP_OPTS = [

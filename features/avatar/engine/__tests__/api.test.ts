@@ -55,6 +55,7 @@ describe('GET /api/avatar', () => {
       '?seed=ok&outfit=costume',
       '?seed=ok&framing=invalide',
       '?seed=ok&gender=autre',
+      '?seed=ok&mode=voxel',
     ];
 
     for (const q of invalidQueries) {
@@ -65,16 +66,20 @@ describe('GET /api/avatar', () => {
     }
   });
 
-  it('sépare framing=tete/buste et distingue gender=homme/femme', async () => {
+  it('sépare framing=tete/buste, gender=homme/femme et mode=anime/3d', async () => {
     const teteRes = await GET(makeRequest('?seed=shibuya-01&framing=tete'));
     const busteRes = await GET(makeRequest('?seed=shibuya-01&framing=buste'));
     const femmeRes = await GET(makeRequest('?seed=shibuya-01&gender=femme&framing=tete'));
     const hommeRes = await GET(makeRequest('?seed=shibuya-01&gender=homme&framing=tete'));
+    const mode3dRes = await GET(makeRequest('?seed=shibuya-01&mode=3d&style=casque'));
+    const modeAnimeRes = await GET(makeRequest('?seed=shibuya-01&mode=anime&style=casque'));
 
     expect(teteRes.status).toBe(200);
     expect(busteRes.status).toBe(200);
     expect(femmeRes.status).toBe(200);
     expect(hommeRes.status).toBe(200);
+    expect(mode3dRes.status).toBe(200);
+    expect(modeAnimeRes.status).toBe(200);
 
     const teteSvg = await teteRes.text();
     const busteSvg = await busteRes.text();
@@ -84,6 +89,7 @@ describe('GET /api/avatar', () => {
     expect(busteSvg).toContain('translate(100 84)');
     expect(busteSvg).toContain('M90 124');
     expect(await femmeRes.text()).not.toBe(await hommeRes.text());
+    expect(await mode3dRes.text()).not.toBe(await modeAnimeRes.text());
   });
 
   it('génère un PNG valide avec en-têtes binaires corrects', async () => {

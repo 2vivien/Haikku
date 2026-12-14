@@ -6,6 +6,7 @@ import {
   OUTFIT_STYLES,
   OUTPUT_FORMATS,
   PORTRAIT_STYLES,
+  RENDER_MODES,
   type AvatarOverrides,
   type Expression,
   type Framing,
@@ -15,6 +16,7 @@ import {
   type OutfitStyle,
   type OutputFormat,
   type PortraitStyle,
+  type RenderMode,
 } from './types';
 
 const HEX_COLOR_PATTERN = /^#?[0-9a-fA-F]{6}$/;
@@ -132,6 +134,15 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
     format = rawFormat;
   }
 
+  let mode: RenderMode | undefined;
+  const rawMode = params.get('mode');
+  if (rawMode !== null) {
+    if (!isOneOf(RENDER_MODES, rawMode)) {
+      return { ok: false, error: "Le paramètre mode doit valoir 'anime' ou '3d'." };
+    }
+    mode = rawMode;
+  }
+
   let gender: Gender | undefined;
   const rawGender = params.get('gender');
   if (rawGender !== null) {
@@ -203,6 +214,7 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
       size,
       format,
       overrides: {
+        mode,
         gender,
         framing,
         bgColor: bgRes.value,

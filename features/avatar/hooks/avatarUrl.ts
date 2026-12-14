@@ -2,6 +2,7 @@ import type { AvatarOverrides } from '../engine/types';
 
 /** Drapeaux indiquant quelles parties sont forcées manuellement par l'utilisateur. */
 export interface ForcedParts {
+  readonly mode: boolean;
   readonly gender: boolean;
   readonly framing: boolean;
   readonly bgColor: boolean;
@@ -45,6 +46,7 @@ export function buildAvatarApiPath(
 
   if (size !== 256) params.set('size', String(size));
   if (format === 'png') params.set('format', 'png');
+  if (forced.mode && overrides.mode) params.set('mode', overrides.mode);
   if (forced.gender && overrides.gender) params.set('gender', overrides.gender);
   if (forced.framing && overrides.framing) params.set('framing', overrides.framing);
   if (forced.bgColor && overrides.bgColor) params.set('bg', overrides.bgColor.slice(1));

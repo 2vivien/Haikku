@@ -6,5 +6,6 @@ import type { AvatarConfig } from '../types';
  * @returns Chaîne SVG du fond circulaire.
  */
 export function renderBackdrop(config: AvatarConfig): string {
-  return `<circle cx="100" cy="100" r="100" fill="${config.bgColor}"/>`;
+  const fill = config.mode === '3d' ? 'url(#b)' : config.bgColor;
+  return `<circle cx="100" cy="100" r="100" fill="${fill}"/>`;
 }

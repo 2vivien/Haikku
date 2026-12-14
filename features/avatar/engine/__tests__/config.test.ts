@@ -7,6 +7,7 @@ describe('buildConfig & contraste', () => {
     const base = buildConfig('shibuya-01');
 
     const withBg = buildConfig('shibuya-01', { bgColor: '#1A69BA' });
+    expect(withBg.mode).toBe(base.mode);
     expect(withBg.gender).toBe(base.gender);
     expect(withBg.framing).toBe(base.framing);
     expect(withBg.style).toBe(base.style);
@@ -14,7 +15,13 @@ describe('buildConfig & contraste', () => {
     expect(withBg.glasses).toBe(base.glasses);
     expect(withBg.outfit).toBe(base.outfit);
 
+    const withMode = buildConfig('shibuya-01', { mode: base.mode === 'anime' ? '3d' : 'anime' });
+    expect(withMode.gender).toBe(base.gender);
+    expect(withMode.framing).toBe(base.framing);
+    expect(withMode.style).toBe(base.style);
+
     const withGender = buildConfig('shibuya-01', { gender: base.gender === 'homme' ? 'femme' : 'homme' });
+    expect(withGender.mode).toBe(base.mode);
     expect(withGender.framing).toBe(base.framing);
     expect(withGender.style).toBe(base.style);
     expect(withGender.expression).toBe(base.expression);

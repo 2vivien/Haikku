@@ -125,19 +125,24 @@ export const LENS_TINT = 'rgba(42,38,24,0.48)';
 /** Verres ambrés translucides pour lunettes sur le front. */
 export const AMBER_LENS = 'rgba(188,153,91,0.78)';
 
+function shadeHex(hex: HexColor, ratio: number): HexColor {
+  const n = (o: number) => Math.max(0, Math.round(parseInt(hex.slice(o, o + 2), 16) * ratio)).toString(16).padStart(2, '0');
+  return `#${n(1)}${n(3)}${n(5)}`.toUpperCase() as HexColor;
+}
+
 /** Retourne l'ombre cel-shading associée à une carnation de peau. */
 export function getSkinShadow(skin: HexColor): HexColor {
-  return SKIN_SHADOWS[skin] ?? '#B29484';
+  return SKIN_SHADOWS[skin] ?? shadeHex(skin, 0.72);
 }
 
 /** Retourne l'ombre cel-shading associée à une couleur de cheveux. */
 export function getHairShadow(hair: HexColor): HexColor {
-  return HAIR_SHADOWS[hair] ?? '#9E96A8';
+  return HAIR_SHADOWS[hair] ?? shadeHex(hair, 0.68);
 }
 
 /** Retourne l'ombre cel-shading associée à une couleur d'accent. */
 export function getAccentShadow(accent: HexColor): HexColor {
-  return ACCENT_SHADOWS[accent] ?? '#3E3D18';
+  return ACCENT_SHADOWS[accent] ?? shadeHex(accent, 0.65);
 }
 
 /** Retourne la teinte de halo secondaire pop-art associée au fond. */

@@ -3,10 +3,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { buildConfig } from '../engine/config';
 import { renderAvatarSvg } from '../engine/render';
-import type { AvatarConfig, AvatarOverrides, Framing } from '../engine/types';
+import type { AvatarConfig, AvatarOverrides, Framing, RenderMode } from '../engine/types';
 import { buildAvatarApiPath, svgToDataUri, type ForcedParts } from './avatarUrl';
+import type { AvatarGroupId } from './controlOptions';
 
 const INITIAL_FORCED: ForcedParts = {
+  mode: false,
   gender: false,
   framing: false,
   bgColor: false,
@@ -23,8 +25,15 @@ const SEED_WORDS = ['kuro', 'neon', 'pixel', 'shibuya', 'nova', 'zephyr', 'pop',
 
 export interface NeighborPreview {
   readonly seed: string;
+  readonly mode: RenderMode;
   readonly framing: Framing;
   readonly dataUri: string;
+}
+
+export interface NeighborGroupData {
+  readonly id: AvatarGroupId;
+  readonly title: string;
+  readonly items: readonly NeighborPreview[];
 }
 
 function createRandomSeed(): string {
@@ -40,9 +49,7 @@ function createRandomSeed(): string {
   return `${word}-${suffix}`;
 }
 
-/**
- * Hook gérant l'état local complet du studio et la séparation tête seule / avec vêtement.
- */
+/** Hook gérant l'état du studio avec séparation en 4 groupes (Streetwear / Effet 3D x tête seule / avec vêtement). */
 export function useStudioState() {
   const [seed, setSeed] = useState<string>('shibuya-01');
   const [size, setSize] = useState<number>(256);
@@ -53,6 +60,7 @@ export function useStudioState() {
 
   const activeOverrides: AvatarOverrides = useMemo(
     () => ({
+      mode: forced.mode ? overrides.mode : undefined,
       gender: forced.gender ? overrides.gender : undefined,
       framing: forced.framing ? overrides.framing : undefined,
       bgColor: forced.bgColor ? overrides.bgColor : undefined,
@@ -76,93 +84,69 @@ export function useStudioState() {
   const svg = useMemo(() => renderAvatarSvg(config), [config]);
   const dataUri = useMemo(() => svgToDataUri(svg), [svg]);
 
-  const headNeighbors: readonly NeighborPreview[] = useMemo(() => {
-    return Array.from({ length: 6 }, (_, idx) => {
-      const neighborSeed = `${effectiveSeed}-t${idx + 1}`.slice(0, 64);
-      const neighborSvg = renderAvatarSvg(buildConfig(neighborSeed, { framing: 'tete', size: 96 }));
-      return { seed: neighborSeed, framing: 'tete', dataUri: svgToDataUri(neighborSvg) };
-    });
+  const neighborGroups: readonly NeighborGroupData[] = useMemo(() => {
+    const specs: readonly { id: AvatarGroupId; tag: string; title: string; mode: RenderMode; framing: Framing }[] = [
+      { id: 'anime-tete', tag: 'st', title: 'Groupe 1 · 2D Streetwear — Tête seule (sans vêtement)', mode: 'anime', framing: 'tete' },
+      { id: 'anime-buste', tag: 'sv', title: 'Groupe 2 · 2D Streetwear — Tête avec vêtement', mode: 'anime', framing: 'buste' },
+      { id: '3d-tete', tag: 'dt', title: 'Groupe 3 · 2D Effet 3D — Tête seule (sans vêtement)', mode: '3d', framing: 'tete' },
+      { id: '3d-buste', tag: 'dv', title: 'Groupe 4 · 2D Effet 3D — Tête avec vêtement', mode: '3d', framing: 'buste' },
+    ];
+    return specs.map((spec) => ({
+      id: spec.id,
+      title: spec.title,
+      items: Array.from({ length: 6 }, (_, idx) => {
+        const neighborSeed = `${effectiveSeed}-${spec.tag}${idx + 1}`.slice(0, 64);
+        const neighborSvg = renderAvatarSvg(buildConfig(neighborSeed, { mode: spec.mode, framing: spec.framing, size: 96 }));
+        return { seed: neighborSeed, mode: spec.mode, framing: spec.framing, dataUri: svgToDataUri(neighborSvg) };
+      }),
+    }));
   }, [effectiveSeed]);
 
-  const outfitNeighbors: readonly NeighborPreview[] = useMemo(() => {
-    return Array.from({ length: 6 }, (_, idx) => {
-      const neighborSeed = `${effectiveSeed}-v${idx + 1}`.slice(0, 64);
-      const neighborSvg = renderAvatarSvg(buildConfig(neighborSeed, { framing: 'buste', size: 96 }));
-      return { seed: neighborSeed, framing: 'buste', dataUri: svgToDataUri(neighborSvg) };
+  const apiPath = useMemo(() => buildAvatarApiPath(effectiveSeed, overrides, forced, size), [effectiveSeed, overrides, forced, size]);
+  const pngApiPath = useMemo(() => buildAvatarApiPath(effectiveSeed, overrides, forced, size, 'png'), [effectiveSeed, overrides, forced, size]);
+
+  const updateOverride = useCallback(<K extends keyof ForcedParts>(key: K, value: AvatarConfig[K]) => {
+    if (key === 'outfit') {
+      setOverrides((prev) => ({ ...prev, outfit: value as AvatarConfig['outfit'], framing: 'buste' }));
+      setForced((prev) => ({ ...prev, outfit: true, framing: true }));
+      return;
+    }
+    setOverrides((prev) => ({ ...prev, [key]: value }));
+    setForced((prev) => ({ ...prev, [key]: true }));
+  }, []);
+
+  const toggleForce = useCallback(<K extends keyof ForcedParts>(key: K) => {
+    setForced((prev) => {
+      const nextVal = !prev[key];
+      if (nextVal) setOverrides((o) => ({ ...o, [key]: o[key] ?? config[key] }));
+      return { ...prev, [key]: nextVal };
     });
-  }, [effectiveSeed]);
+  }, [config]);
 
-  const apiPath = useMemo(
-    () => buildAvatarApiPath(effectiveSeed, overrides, forced, size),
-    [effectiveSeed, overrides, forced, size]
-  );
+  const selectGroup = useCallback((groupId: AvatarGroupId) => {
+    const [mode, framing] = groupId.split('-') as [RenderMode, Framing];
+    setOverrides((prev) => ({ ...prev, mode, framing }));
+    setForced((prev) => ({ ...prev, mode: true, framing: true }));
+  }, []);
 
-  const pngApiPath = useMemo(
-    () => buildAvatarApiPath(effectiveSeed, overrides, forced, size, 'png'),
-    [effectiveSeed, overrides, forced, size]
-  );
+  const toggleGroupForce = useCallback(() => {
+    const nextVal = !(forced.mode || forced.framing);
+    if (nextVal) setOverrides((o) => ({ ...o, mode: o.mode ?? config.mode, framing: o.framing ?? config.framing }));
+    setForced((prev) => ({ ...prev, mode: nextVal, framing: nextVal }));
+  }, [config.framing, config.mode, forced.framing, forced.mode]);
 
-  const updateOverride = useCallback(
-    <K extends keyof ForcedParts>(key: K, value: AvatarConfig[K]) => {
-      if (key === 'outfit') {
-        setOverrides((prev) => ({ ...prev, outfit: value as AvatarConfig['outfit'], framing: 'buste' }));
-        setForced((prev) => ({ ...prev, outfit: true, framing: true }));
-        return;
-      }
-      setOverrides((prev) => ({ ...prev, [key]: value }));
-      setForced((prev) => ({ ...prev, [key]: true }));
-    },
-    []
-  );
-
-  const toggleForce = useCallback(
-    <K extends keyof ForcedParts>(key: K) => {
-      setForced((prev) => {
-        const nextVal = !prev[key];
-        if (nextVal) {
-          setOverrides((o) => ({ ...o, [key]: o[key] ?? config[key] }));
-        }
-        return { ...prev, [key]: nextVal };
-      });
-    },
-    [config]
-  );
-
-  const selectNeighbor = useCallback((nextSeed: string, framing: Framing) => {
+  const selectNeighbor = useCallback((nextSeed: string, mode: RenderMode, framing: Framing) => {
     setSeed(nextSeed);
-    setOverrides((prev) => ({ ...prev, framing }));
-    setForced((prev) => ({ ...prev, framing: true }));
+    setOverrides((prev) => ({ ...prev, mode, framing }));
+    setForced((prev) => ({ ...prev, mode: true, framing: true }));
   }, []);
 
-  const randomizeSeed = useCallback(() => {
-    setSeed(createRandomSeed());
-  }, []);
-
-  const resetOverrides = useCallback(() => {
-    setForced(INITIAL_FORCED);
-    setOverrides({});
-  }, []);
-
+  const randomizeSeed = useCallback(() => setSeed(createRandomSeed()), []);
+  const resetOverrides = useCallback(() => { setForced(INITIAL_FORCED); setOverrides({}); }, []);
   const activeOverrideCount = Object.values(forced).filter(Boolean).length;
 
   return {
-    seed,
-    setSeed,
-    size,
-    setSize,
-    config,
-    svg,
-    dataUri,
-    forced,
-    headNeighbors,
-    outfitNeighbors,
-    apiPath,
-    pngApiPath,
-    activeOverrideCount,
-    updateOverride,
-    toggleForce,
-    selectNeighbor,
-    randomizeSeed,
-    resetOverrides,
+    seed, setSeed, size, setSize, config, svg, dataUri, forced, neighborGroups, apiPath, pngApiPath,
+    activeOverrideCount, updateOverride, toggleForce, selectGroup, toggleGroupForce, selectNeighbor, randomizeSeed, resetOverrides,
   };
 }
