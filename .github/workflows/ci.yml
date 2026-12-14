@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Installer Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Installer les dépendances
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript strict
+        run: bun run typecheck
+
+      - name: ESLint
+        run: bun run lint
+
+      - name: Tests
+        run: bun run test
+
+      - name: Build du studio
+        run: bun run build
+
+      - name: Build du paquet haikku
+        run: bun run build:lib
