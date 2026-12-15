@@ -24,18 +24,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Haikku — Studio d’avatars SVG & PNG',
+  title: 'Haikku - Studio d’avatars SVG & PNG',
   description:
     'Studio de création d’avatars déterministes : une seed, un portrait reproductible, exportable en SVG ou en PNG via une URL publique.',
   openGraph: {
-    title: 'Haikku — Studio d’avatars SVG & PNG',
+    title: 'Haikku - Studio d’avatars SVG & PNG',
     description:
       'Studio de création d’avatars déterministes avec export SVG, PNG et intégration par URL.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Haikku — Studio d’avatars SVG & PNG',
+    title: 'Haikku - Studio d’avatars SVG & PNG',
     description:
       'Studio de création d’avatars déterministes avec export SVG, PNG et intégration par URL.',
   },
