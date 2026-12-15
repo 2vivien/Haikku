@@ -13,6 +13,7 @@ export interface ForcedParts {
   readonly expression: boolean;
   readonly glasses: boolean;
   readonly outfit: boolean;
+  readonly category: boolean;
 }
 
 /**
@@ -31,7 +32,6 @@ export function svgToDataUri(svg: string): string {
  * @param forced Drapeaux de forçage par partie.
  * @param size Taille de sortie en pixels.
  * @param format Format optionnel ('svg' ou 'png').
- * @returns Chemin d'API prêt pour un lien, un téléchargement ou un snippet.
  */
 export function buildAvatarApiPath(
   seed: string,
@@ -57,6 +57,7 @@ export function buildAvatarApiPath(
   if (forced.expression && overrides.expression) params.set('expression', overrides.expression);
   if (forced.glasses && overrides.glasses) params.set('glasses', overrides.glasses);
   if (forced.outfit && overrides.outfit) params.set('outfit', overrides.outfit);
+  if (forced.category && overrides.category) params.set('category', overrides.category);
 
   return `/api/avatar?${params.toString()}`;
 }

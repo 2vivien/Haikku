@@ -54,3 +54,10 @@ export const OUTFIT_OPTS = [
   { value: 'capuche', label: 'Hoodie' },
   { value: 'blouson', label: 'Blouson' },
 ] as const;
+
+export const CATEGORY_OPTS = [
+  { value: 'streetwear', label: 'Streetwear' },
+  { value: 'mascotte', label: 'Mascotte' },
+] as const;
+
+export * from './mascotOptions';

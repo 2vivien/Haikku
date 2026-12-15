@@ -12,7 +12,7 @@ const MAX_BATCH_SIZE = 100;
 const ALLOWED_KEYS = new Set<string>([
   'seed', 'size', 'format', 'mode', 'gender', 'framing', 'style',
   'expression', 'glasses', 'outfit', 'bgColor', 'skinColor', 'hairColor',
-  'accentColor', 'count',
+  'accentColor', 'category', 'mascot', 'count',
 ]);
 
 /** Génère un lot d'avatars déterministes à partir d'une seule seed de base. */

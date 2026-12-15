@@ -3,8 +3,12 @@ import {
   ACCENT_PALETTE,
   BG_PALETTE,
   HAIR_PALETTE,
+  MASCOT_ACCENT_PALETTE,
+  MASCOT_BG_PALETTE,
+  MASCOT_SKIN_PALETTE,
   SKIN_PALETTE,
 } from './palettes';
+import { mascotSeedToConfig } from './mascot/seedToConfig';
 import {
   EXPRESSIONS,
   FRAMINGS,
@@ -85,6 +89,13 @@ export function buildConfig(
   seed: string,
   overrides: AvatarOverrides = {}
 ): AvatarConfig {
+  const category = overrides.category ?? 'streetwear';
+  const isMascot = category === 'mascotte';
+  const bgPalette = isMascot ? MASCOT_BG_PALETTE : BG_PALETTE;
+  const skinPalette = isMascot ? MASCOT_SKIN_PALETTE : SKIN_PALETTE;
+  const hairPalette = isMascot ? MASCOT_ACCENT_PALETTE : HAIR_PALETTE;
+  const accentPalette = isMascot ? MASCOT_ACCENT_PALETTE : ACCENT_PALETTE;
+
   const mode =
     overrides.mode ?? pickFrom(RENDER_MODES, createFieldRng(seed, 'mode'));
 
@@ -95,26 +106,26 @@ export function buildConfig(
     overrides.framing ?? pickFrom(FRAMINGS, createFieldRng(seed, 'framing'));
 
   const bgColor =
-    overrides.bgColor ?? pickFrom(BG_PALETTE, createFieldRng(seed, 'bgColor'));
+    overrides.bgColor ?? pickFrom(bgPalette, createFieldRng(seed, 'bgColor'));
 
   const rawSkin =
-    overrides.skinColor ?? pickFrom(SKIN_PALETTE, createFieldRng(seed, 'skinColor'));
+    overrides.skinColor ?? pickFrom(skinPalette, createFieldRng(seed, 'skinColor'));
   const skinColor = overrides.skinColor
     ? rawSkin
-    : ensureContrast(bgColor, rawSkin, SKIN_PALETTE);
+    : ensureContrast(bgColor, rawSkin, skinPalette);
 
   const rawHair =
-    overrides.hairColor ?? pickFrom(HAIR_PALETTE, createFieldRng(seed, 'hairColor'));
+    overrides.hairColor ?? pickFrom(hairPalette, createFieldRng(seed, 'hairColor'));
   const hairColor = overrides.hairColor
     ? rawHair
-    : ensureContrast(bgColor, rawHair, HAIR_PALETTE);
+    : ensureContrast(bgColor, rawHair, hairPalette);
 
   const rawAccent =
     overrides.accentColor ??
-    pickFrom(ACCENT_PALETTE, createFieldRng(seed, 'accentColor'));
+    pickFrom(accentPalette, createFieldRng(seed, 'accentColor'));
   const accentColor = overrides.accentColor
     ? rawAccent
-    : ensureContrast(bgColor, rawAccent, ACCENT_PALETTE);
+    : ensureContrast(bgColor, rawAccent, accentPalette);
 
   const style =
     overrides.style ?? pickFrom(HAIR_STYLES, createFieldRng(seed, 'style'));
@@ -133,6 +144,10 @@ export function buildConfig(
 
   const size = overrides.size ?? DEFAULT_AVATAR_SIZE;
 
+  const mascot = category === 'mascotte'
+    ? mascotSeedToConfig(seed, overrides.mascot)
+    : undefined;
+
   return {
     mode,
     gender,
@@ -146,5 +161,7 @@ export function buildConfig(
     glasses,
     outfit,
     size,
+    category,
+    ...(mascot ? { mascot } : {}),
   };
 }

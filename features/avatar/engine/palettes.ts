@@ -65,6 +65,52 @@ export const ACCENT_PALETTE: Palette = [
   '#E8DCC8',
 ] as const;
 
+/**
+ * Palettes dédiées à la catégorie mascotte, isolées des palettes streetwear
+ * afin qu'aucune seed historique ne change de couleurs.
+ */
+
+/** Fonds de la mascotte : teintes de la note de design et références pop-art. */
+export const MASCOT_BG_PALETTE: Palette = [
+  '#FF4500',
+  '#0079D3',
+  '#46D160',
+  '#FFB000',
+  '#7193FF',
+  '#FF66AC',
+  '#00A896',
+  '#9B5DE5',
+  '#1A69BA',
+  '#403F7D',
+  '#D71A40',
+  '#B7CD48',
+] as const;
+
+/** Corps de la mascotte : aplats clairs et pastels. */
+export const MASCOT_SKIN_PALETTE: Palette = [
+  '#FFFFFF',
+  '#F8F9FA',
+  '#FFE0B2',
+  '#FFA726',
+  '#B3E5FC',
+  '#E1BEE7',
+  '#C8E6C9',
+  '#E5E1DB',
+  '#F4D8CC',
+] as const;
+
+/** Cravate et noeud de la mascotte : accents francs. */
+export const MASCOT_ACCENT_PALETTE: Palette = [
+  '#F4511E',
+  '#1E88E5',
+  '#43A047',
+  '#8E24AA',
+  '#D81B60',
+  '#3949AB',
+  '#BB5540',
+  '#BC995B',
+] as const;
+
 const SKIN_SHADOWS: Record<string, HexColor> = {
   '#F4D8CC': '#DDA99B',
   '#E5D2C4': '#BD9A88',
@@ -77,6 +123,14 @@ const SKIN_SHADOWS: Record<string, HexColor> = {
   '#A26645': '#74402B',
   '#6E402B': '#4A2719',
   '#D3AFA7': '#A88381',
+  '#FFFFFF': '#D8D8DE',
+  '#FFE0B2': '#D8AE74',
+  '#FFA726': '#C46C14',
+  '#B3E5FC': '#7CB4D6',
+  '#E1BEE7': '#AE8AB6',
+  '#C8E6C9': '#8FB48F',
+  '#F8F9FA': '#D8D8DE',
+  '#E5E1DB': '#B6B0A7',
 };
 
 const SKIN_LIGHTS: Record<string, HexColor> = {
@@ -91,6 +145,14 @@ const SKIN_LIGHTS: Record<string, HexColor> = {
   '#A26645': '#BE825E',
   '#6E402B': '#8D5B3F',
   '#D3AFA7': '#EBC9BC',
+  '#FFFFFF': '#FFFFFF',
+  '#FFE0B2': '#FFF0D8',
+  '#FFA726': '#FFD08A',
+  '#B3E5FC': '#E1F4FF',
+  '#E1BEE7': '#F2DCF5',
+  '#C8E6C9': '#E7F5E8',
+  '#F8F9FA': '#FFFFFF',
+  '#E5E1DB': '#F7F4EE',
 };
 
 const HAIR_SHADOWS: Record<string, HexColor> = {
@@ -134,6 +196,13 @@ const ACCENT_SHADOWS: Record<string, HexColor> = {
   '#F0C05A': '#9C7322',
   '#3FC6A8': '#1F7E6C',
   '#E8DCC8': '#A99A80',
+  '#F4511E': '#A32E0E',
+  '#1E88E5': '#12548F',
+  '#43A047': '#28632A',
+  '#8E24AA': '#5A136E',
+  '#D81B60': '#8E103E',
+  '#3949AB': '#222C70',
+  '#BB5540': '#7B3326',
 };
 
 const ACCENT_LIGHTS: Record<string, HexColor> = {
@@ -148,6 +217,13 @@ const ACCENT_LIGHTS: Record<string, HexColor> = {
   '#F0C05A': '#FFE4A1',
   '#3FC6A8': '#9BEAD4',
   '#E8DCC8': '#FFF9EC',
+  '#F4511E': '#FF8E6B',
+  '#1E88E5': '#82C4F5',
+  '#43A047': '#8DD08F',
+  '#8E24AA': '#C67AD6',
+  '#D81B60': '#EE7BA0',
+  '#3949AB': '#8A95D6',
+  '#BB5540': '#E0A08F',
 };
 
 const BG_ACCENTS: Record<string, HexColor> = {
@@ -161,7 +237,20 @@ const BG_ACCENTS: Record<string, HexColor> = {
   '#8F6DB0': '#AD8ECC',
   '#E8A838': '#F4C46B',
   '#D71A40': '#EE4C6E',
+  '#FF4500': '#FF7A45',
+  '#0079D3': '#45A6EE',
+  '#46D160': '#80E793',
+  '#FFB000': '#FFCB55',
+  '#7193FF': '#A6B8FF',
+  '#FF66AC': '#FF9BC9',
+  '#9B5DE5': '#BE90F0',
 };
+
+/** Encrage neutre des contours de la mascotte. */
+export const MASCOT_INK: HexColor = '#1A1A1A';
+
+/** Rouge profond de la bouche de la mascotte. */
+export const MASCOT_MOUTH: HexColor = '#C62828';
 
 /** Couleur principale des traits d'encrage anime. */
 export const INK_COLOR: HexColor = '#191622';

@@ -20,6 +20,7 @@ export const PART_FIELDS: Readonly<Record<PartKey, readonly PartField[]>> = {
   skinColor: ['skinColor'],
   hairColor: ['hairColor'],
   accentColor: ['accentColor'],
+  category: ['category'],
   rendu: ['mode', 'framing'],
   visage: ['gender', 'style', 'expression', 'glasses'],
   cheveux: ['style', 'hairColor'],

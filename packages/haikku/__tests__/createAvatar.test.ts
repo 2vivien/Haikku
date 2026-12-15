@@ -39,7 +39,7 @@ describe('createAvatar', () => {
       accentColor: '#ff6600',
     });
 
-    expect(result.config).toEqual({
+    expect(result.config).toMatchObject({
       mode: 'anime',
       gender: 'femme',
       framing: 'buste',
@@ -53,6 +53,7 @@ describe('createAvatar', () => {
       accentColor: '#FF6600',
       size: 128,
     });
+    expect(result.config.category).toBe('streetwear');
     expect(result.svg).toContain('width="128" height="128"');
     expect(result.svg).toContain('translate(100 84)');
     expect(result.svg).toContain('#AABBCC');
@@ -110,6 +111,24 @@ describe('createAvatarBatch', () => {
       expect(avatar.config.framing).toBe('tete');
       expect(avatar.config.size).toBe(96);
       expect(avatar.svg).toContain('width="96" height="96"');
+    }
+  });
+
+  it('accepte les options mascotte dans un lot et les applique à chaque élément', () => {
+    const batch = createAvatarBatch({
+      seed: 'x', count: 2, category: 'mascotte',
+      mascot: { neckwear: 'aucun', pose: 'salut' },
+    });
+
+    expect(batch).toHaveLength(2);
+    expect(new Set(batch.map((r) => r.seed)).size).toBe(2);
+    for (const avatar of batch) {
+      expect(avatar.config.category).toBe('mascotte');
+      expect(avatar.config.mascot?.neckwear).toBe('aucun');
+      expect(avatar.config.mascot?.pose).toBe('salut');
+      expect(avatar.svg).toContain('Avatar mascotte, expression');
+      expect(avatar.svg).toContain('viewBox="70 40 260 260"');
+      expect(avatar.svg).not.toContain('M 195 244');
     }
   });
 

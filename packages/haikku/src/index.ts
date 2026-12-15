@@ -11,6 +11,18 @@ export { buildConfig, ensureContrast, perceptualLightness } from '../../../featu
 export { renderAvatarSvg } from '../../../features/avatar/engine/render';
 export * from '../../../features/avatar/engine/types';
 export { fnv1a32, mulberry32, createFieldRng, pickFrom } from '../../../features/avatar/engine/hash';
+export {
+  MASCOT_ACCENT_PALETTE,
+  MASCOT_BG_PALETTE,
+  MASCOT_SKIN_PALETTE,
+} from '../../../features/avatar/engine/palettes';
+export { POETIC_SEEDS, mascotVariantSeed, mascotGallery } from '../../../features/avatar/engine/mascotSeeds';
+export { mascotSeedToConfig, applyCoherenceRules } from '../../../features/avatar/engine/mascot/seedToConfig';
+export { renderMascotSvg, renderMascotInternal } from '../../../features/avatar/engine/mascot/render';
+export { validateMascotOverrides } from '../../../features/avatar/engine/mascot/schema';
+export { ANCHORS } from '../../../features/avatar/engine/mascot/anchors';
+export * from '../../../features/avatar/engine/mascot/catalog';
+export * from '../../../features/avatar/engine/mascot/labels';
 export { createAvatarBatch, type AvatarBatchOptions } from './batch';
 
 /** Résultat complet d'une génération d'avatar. */

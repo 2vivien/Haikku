@@ -1,3 +1,4 @@
+import { renderMascotSvg } from './mascot/render';
 import { renderBackdrop } from './parts/backdrop';
 import { renderEars } from './parts/ears';
 import { renderEyes } from './parts/eyes';
@@ -22,6 +23,7 @@ const VIEWBOX_SIZE = 200;
  * @returns Chaîne XML/SVG complète prête à être servie ou convertie en PNG.
  */
 export function renderAvatarSvg(config: AvatarConfig): string {
+  if (config.category === 'mascotte') return renderMascotSvg(config);
   const is3d = config.mode === '3d';
   const defs = `<defs><clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath>${is3d ? renderThreeDDefs(config) : ''}</defs>`;
   const backdrop = renderBackdrop(config);

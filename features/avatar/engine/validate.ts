@@ -1,5 +1,7 @@
+import { validateMascotOverrides } from './mascot/schema';
 import { createSeed } from './seed';
 import {
+  AVATAR_CATEGORIES,
   EXPRESSIONS,
   FRAMINGS,
   GENDERS,
@@ -15,6 +17,7 @@ import {
   type GlassesStyle,
   type HairStyle,
   type HexColor,
+  type MascotConfig,
   type OutfitStyle,
   type OutputFormat,
   type RenderMode,
@@ -80,6 +83,40 @@ function parseColorParam(
     return { ok: false, error: `Le paramètre ${key} doit être un hexadécimal RRGGBB valide.` };
   }
   return { ok: true, value: normalized };
+}
+
+/** Type du résultat d'une lecture de paramètre énuméré. */
+type EnumParamResult<T> =
+  | { readonly ok: true; readonly value?: T }
+  | { readonly ok: false; readonly error: string };
+
+/** Lit un paramètre de requête par liste blanche sans recopier l'entrée. */
+function parseEnumParam<T extends string>(
+  params: URLSearchParams,
+  key: string,
+  allowed: readonly T[],
+  error: string
+): EnumParamResult<T> {
+  const raw = params.get(key);
+  if (raw === null) return { ok: true };
+  if (!isOneOf(allowed, raw)) return { ok: false, error };
+  return { ok: true, value: raw };
+}
+
+/** Lit les surcharges mascotte depuis un paramètre JSON par liste blanche stricte. */
+function parseMascotParam(
+  params: URLSearchParams
+): { readonly ok: true; readonly value?: Partial<MascotConfig> } | { readonly ok: false; readonly error: string } {
+  const raw = params.get('mascot');
+  if (raw === null) return { ok: true };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: 'Le paramètre mascot doit être un objet JSON valide.' };
+  }
+  const result = validateMascotOverrides(parsed);
+  return result.ok ? { ok: true, value: result.value } : { ok: false, error: result.error };
 }
 
 /**
@@ -191,6 +228,13 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
     glasses = rawGlasses;
   }
 
+  const catRes = parseEnumParam(params, 'category', AVATAR_CATEGORIES,
+    "Le paramètre category doit valoir 'streetwear' ou 'mascotte'.");
+  if (!catRes.ok) return catRes;
+
+  const mascotRes = parseMascotParam(params);
+  if (!mascotRes.ok) return mascotRes;
+
   let outfit: OutfitStyle | undefined;
   const rawOutfit = params.get('outfit');
   if (rawOutfit !== null) {
@@ -220,6 +264,8 @@ export function validateAvatarParams(params: URLSearchParams): ValidationResult 
         glasses,
         outfit,
         size,
+        category: catRes.value,
+        mascot: mascotRes.value,
       },
     },
   };

@@ -1,6 +1,17 @@
 /**
- * Types stricts et énumérations fermées du moteur d'avatar streetwear & effet 3D.
+ * Types stricts et énumérations fermées du moteur d'avatar streetwear & mascotte.
  */
+import type {
+  BgKind, ColorId, EffectId, ExpressionId as MascotExpressionId,
+  EyewearId, FramingId as MascotFramingId, HeadwearId, NeckwearId,
+  PoseId, PropId, ShapeId, SkinId, TiltValue,
+} from './mascot/types';
+
+export type {
+  BgKind, ColorId, EffectId, EyewearId, HeadwearId, NeckwearId,
+  PoseId, PropId, ShapeId, SkinId, TiltValue,
+  MascotExpressionId, MascotFramingId,
+};
 
 /** Couleur hexadécimale stricte au format #RRGGBB. */
 export type HexColor = `#${string}`;
@@ -74,8 +85,34 @@ export const OUTPUT_FORMATS = ['svg', 'png'] as const;
 /** Type union des formats de sortie. */
 export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
 
+/** Catégories de créature disponibles dans le moteur. */
+export const AVATAR_CATEGORIES = ['streetwear', 'mascotte'] as const;
+
+/** Type union des catégories autorisées. */
+export type AvatarCategory = (typeof AVATAR_CATEGORIES)[number];
+
 /** Palette de couleurs immuable. */
 export type Palette = readonly HexColor[];
+
+/** Configuration complète et déterministe d'une mascotte (port du dépôt mère). */
+export interface MascotConfig {
+  readonly skin: SkinId;
+  readonly expression: MascotExpressionId;
+  readonly pose: PoseId;
+  readonly tilt: TiltValue;
+  readonly neckwear: NeckwearId;
+  readonly neckColor: ColorId;
+  readonly headwear: HeadwearId;
+  readonly eyewear: EyewearId;
+  readonly prop: PropId;
+  readonly effects: EffectId;
+  readonly bgKind: BgKind;
+  readonly bgColor: ColorId;
+  readonly bgColor2: ColorId;
+  readonly framing: MascotFramingId;
+  readonly shape: ShapeId;
+  readonly transparent: boolean;
+}
 
 /** Configuration complète et résolue nécessaire au rendu d'un avatar. */
 export interface AvatarConfig {
@@ -91,6 +128,8 @@ export interface AvatarConfig {
   readonly glasses: GlassesStyle;
   readonly outfit: OutfitStyle;
   readonly size: number;
+  readonly category: AvatarCategory;
+  readonly mascot?: MascotConfig;
 }
 
 /** Surcharges partielles appliquées par-dessus la configuration dérivée de la seed. */
@@ -107,4 +146,6 @@ export interface AvatarOverrides {
   readonly glasses?: GlassesStyle;
   readonly outfit?: OutfitStyle;
   readonly size?: number;
+  readonly category?: AvatarCategory;
+  readonly mascot?: Partial<MascotConfig>;
 }

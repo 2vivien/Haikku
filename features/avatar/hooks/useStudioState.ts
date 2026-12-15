@@ -8,6 +8,7 @@ import { buildAvatarApiPath, svgToDataUri, type ForcedParts } from './avatarUrl'
 import type { AvatarGroupId } from './controlOptions';
 import { findMixedSeed } from './mixPart';
 import type { PartKey } from './partKeys';
+import { useMascotState } from './useMascotState';
 import { registerPartRandomizer } from './partRandomizer';
 import { SEED_WORDS } from './seedWords';
 
@@ -23,6 +24,7 @@ const INITIAL_FORCED: ForcedParts = {
   expression: false,
   glasses: false,
   outfit: false,
+  category: true,
 };
 
 export interface NeighborPreview {
@@ -37,6 +39,8 @@ export interface NeighborGroupData {
   readonly title: string;
   readonly items: readonly NeighborPreview[];
 }
+
+export type { MascotGalleryData } from './mascotGallery';
 
 function createRandomSeed(): string {
   const bytes = new Uint32Array(2);
@@ -53,10 +57,16 @@ function createRandomSeed(): string {
 
 /** Hook gérant l'état du studio avec séparation en 4 groupes (Streetwear / Effet 3D x tête seule / avec vêtement). */
 export function useStudioState() {
-  const [seed, setSeed] = useState<string>('shibuya-01');
+  const [seed, setSeed] = useState<string>('brise-calme');
   const [size, setSize] = useState<number>(256);
-  const [overrides, setOverrides] = useState<AvatarOverrides>({});
+  const [overrides, setOverrides] = useState<AvatarOverrides>({ category: 'mascotte' });
   const [forced, setForced] = useState<ForcedParts>(INITIAL_FORCED);
+
+  const activateMascot = useCallback(() => {
+    setOverrides((prev) => ({ ...prev, category: 'mascotte', mascot: undefined }));
+    setForced((prev) => ({ ...prev, category: true }));
+  }, []);
+  const mascot = useMascotState({ setSeed, setSize, activate: activateMascot });
 
   const effectiveSeed = seed.trim().slice(0, 64) || 'mascotte';
 
@@ -73,9 +83,13 @@ export function useStudioState() {
       expression: forced.expression ? overrides.expression : undefined,
       glasses: forced.glasses ? overrides.glasses : undefined,
       outfit: forced.outfit ? overrides.outfit : undefined,
+      category: forced.category ? overrides.category : undefined,
+      mascot: forced.category && overrides.category === 'mascotte'
+        ? (overrides.mascot ?? mascot.mascotConfig)
+        : undefined,
       size,
     }),
-    [forced, overrides, size]
+    [forced, overrides, size, mascot.mascotConfig]
   );
 
   const config: AvatarConfig = useMemo(
@@ -88,10 +102,10 @@ export function useStudioState() {
 
   const neighborGroups: readonly NeighborGroupData[] = useMemo(() => {
     const specs: readonly { id: AvatarGroupId; tag: string; title: string; mode: RenderMode; framing: Framing }[] = [
-      { id: 'anime-tete', tag: 'st', title: 'Groupe 1 · 2D Streetwear — Tête seule (sans vêtement)', mode: 'anime', framing: 'tete' },
-      { id: 'anime-buste', tag: 'sv', title: 'Groupe 2 · 2D Streetwear — Tête avec vêtement', mode: 'anime', framing: 'buste' },
-      { id: '3d-tete', tag: 'dt', title: 'Groupe 3 · 2D Effet 3D — Tête seule (sans vêtement)', mode: '3d', framing: 'tete' },
-      { id: '3d-buste', tag: 'dv', title: 'Groupe 4 · 2D Effet 3D — Tête avec vêtement', mode: '3d', framing: 'buste' },
+      { id: 'anime-tete', tag: 'st', title: 'Groupe 1 · 2D Streetwear - Tête seule (sans vêtement)', mode: 'anime', framing: 'tete' },
+      { id: 'anime-buste', tag: 'sv', title: 'Groupe 2 · 2D Streetwear - Tête avec vêtement', mode: 'anime', framing: 'buste' },
+      { id: '3d-tete', tag: 'dt', title: 'Groupe 3 · 2D Effet 3D - Tête seule (sans vêtement)', mode: '3d', framing: 'tete' },
+      { id: '3d-buste', tag: 'dv', title: 'Groupe 4 · 2D Effet 3D - Tête avec vêtement', mode: '3d', framing: 'buste' },
     ];
     return specs.map((spec) => ({
       id: spec.id,
@@ -143,6 +157,20 @@ export function useStudioState() {
 
   const randomizeSeed = useCallback(() => setSeed(createRandomSeed()), []);
 
+  /** Verrouille ou déverrouille la catégorie et les slots mascotte figés. */
+  const toggleCategoryLock = useCallback(() => {
+    const nextVal = !forced.category;
+    const current = config.mascot;
+    if (nextVal && current) {
+      const locked: AvatarOverrides = {
+        category: config.category,
+        mascot: { neckwear: current.neckwear, pose: current.pose, eyewear: current.eyewear },
+      };
+      setOverrides((prev) => ({ ...prev, ...locked }));
+    }
+    setForced((prev) => ({ ...prev, category: nextVal }));
+  }, [config.category, config.mascot, forced.category]);
+
   /** Mélange une partie : dérive un seed jusqu'à ce qu'un champ libre de la partie change. */
   const randomizePart = useCallback((key: PartKey) => {
     const nextSeed = findMixedSeed(effectiveSeed, key, config, activeOverrides, forced);
@@ -159,5 +187,6 @@ export function useStudioState() {
   return {
     seed, setSeed, size, setSize, config, svg, dataUri, forced, neighborGroups, apiPath, pngApiPath,
     activeOverrideCount, updateOverride, toggleForce, selectGroup, toggleGroupForce, selectNeighbor, randomizeSeed, randomizePart, resetOverrides,
+    categoryLocked: forced.category, toggleCategoryLock, ...mascot,
   };
 }
